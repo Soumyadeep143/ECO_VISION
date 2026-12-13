@@ -42,7 +42,10 @@ export function Footer({ meta }: { meta: Meta }) {
         </span>
       </div>
       <div className="footer__row">
-        <span>EcoVision · rebuilt December 2026 · React, Vite, Flask, scikit-learn</span>
+        <span>
+          EcoVision <span title="Frontend build version">v{__APP_VERSION__}</span> · rebuilt December 2026 · React, Vite,
+          Flask, scikit-learn
+        </span>
         <a href="https://github.com/Soumyadeep143/ECO_VISION" target="_blank" rel="noreferrer noopener">
           Repository
         </a>
