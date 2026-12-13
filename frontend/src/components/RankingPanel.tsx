@@ -57,11 +57,10 @@ export function RankingPanel({
       {rows.length === 0 ? (
         <p className="state__body">No countries have a value for this selection.</p>
       ) : (
-        <div className="rank-list" role="list">
+        <div className="rank-list">
           {rows.map((row) => (
             <button
               type="button"
-              role="listitem"
               key={row.country}
               className="rank-row"
               aria-current={row.country === selectedCountry}

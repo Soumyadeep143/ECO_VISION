@@ -170,7 +170,7 @@ for (const viewport of VIEWPORTS) {
 
   const shot = path.join(OUT, `ecovision-${viewport.name}.png`);
   await page.screenshot({ path: shot, fullPage: true });
-  report.viewports.push({ ...viewport, ...metrics, hiddenBeforeScroll, consoleErrors, screenshot: shot });
+  report.viewports.push({ ...viewport, ...metrics, hiddenBeforeScroll, consoleErrors, screenshot: shot, capturedAt: new Date().toISOString() });
   await context.close();
 }
 
@@ -239,6 +239,31 @@ if (!SKIP_WORKFLOW) {
       () => document.querySelector("#overview-heading")?.textContent?.includes("Brazil"),
       { timeout: 20000 },
     );
+  });
+
+  await step("stat card value matches the series API", async () => {
+    const api = process.env.QA_API ?? "https://ecovision-api-kur0.onrender.com";
+    await page.waitForSelector(".stat-card__value", { timeout: 20000 });
+    await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), { timeout: 20000 });
+    const read = await page.evaluate(() => ({
+      heading: document.querySelector("#overview-heading")?.textContent ?? "",
+      value: document.querySelector(".stat-card__value")?.textContent ?? "",
+      foot: document.querySelector(".stat-card__foot")?.textContent ?? "",
+    }));
+    const country = read.heading.split(",")[0].trim();
+    if (!country) throw new Error("could not read the selected country from the snapshot heading");
+    const payload = await (await fetch(`${api}/api/series?country=${encodeURIComponent(country)}&indicators=co2_pcap_cons&start=1998&end=2018`)).json();
+    const values = (payload.series?.co2_pcap_cons ?? []).filter((v) => v !== null && Number.isFinite(v));
+    if (!values.length) throw new Error(`the API returned no values for ${country}`);
+    const expected = values[values.length - 1];
+    const shown = Number((read.value.match(/-?\d[\d,.]*/) ?? [""])[0].replace(/,/g, ""));
+    if (!Number.isFinite(shown)) throw new Error(`could not parse a number from the card: "${read.value}"`);
+    const tolerance = Math.max(Math.abs(expected) * 0.005, 0.01);
+    if (Math.abs(shown - expected) > tolerance) {
+      throw new Error(
+        `card shows ${shown} ("${read.value.trim()}") for ${country}, the series API's last recorded value is ${expected}`,
+      );
+    }
   });
 
   await step("toggle a second indicator", async () => {

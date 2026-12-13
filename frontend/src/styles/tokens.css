@@ -28,7 +28,10 @@
   src: url("/fonts/instrument-serif-normal.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  /* Optional rather than swap: a late display face must not reflow a headline
+     and shift the hero. The file is self-hosted and preloaded, so it is
+     normally available before first paint. */
+  font-display: optional;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -38,7 +41,7 @@
   src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
-  font-display: swap;
+  font-display: optional;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -62,7 +65,7 @@
   --ink: #0a1710;
   --ink-soft: #24372d;
   --muted: #4f6357;
-  --muted-2: #657a6d;
+  --muted-2: #55685c;
   --on-invert: #eaf6ee;
   --on-invert-soft: #a9d2b8;
 
@@ -162,7 +165,7 @@
   --ink: #e9f1ea;
   --ink-soft: #c9dacf;
   --muted: #a2b7aa;
-  --muted-2: #8ba295;
+  --muted-2: #9db3a6;
   --on-invert: #eaf6ee;
   --on-invert-soft: #9fc7ae;
 

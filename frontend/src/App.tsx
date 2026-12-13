@@ -13,6 +13,7 @@ import { FieldNotes } from "./components/FieldNotes";
 import { Method } from "./components/Method";
 import { Footer } from "./components/Footer";
 import { Reveal } from "./components/Reveal";
+import { LazyMount } from "./components/LazyMount";
 import { ColdStartNotice } from "./components/ColdStartNotice";
 import { ChartSkeleton, EmptyState, ErrorState, StatSkeleton } from "./components/StateViews";
 
@@ -325,13 +326,15 @@ export default function App() {
                         message={`${country} has no recorded values for the selected indicators between ${range.start} and ${range.end}. Widen the year range or pick another indicator.`}
                       />
                     ) : series ? (
-                      <Suspense fallback={<ChartSkeleton />}>
-                        <TrendChart
-                          series={series}
-                          indicators={selectedMeta}
-                          mode={selectedMeta.length > 1 ? "index" : mode}
-                        />
-                      </Suspense>
+                      <LazyMount fallback={<ChartSkeleton />}>
+                        <Suspense fallback={<ChartSkeleton />}>
+                          <TrendChart
+                            series={series}
+                            indicators={selectedMeta}
+                            mode={selectedMeta.length > 1 ? "index" : mode}
+                          />
+                        </Suspense>
+                      </LazyMount>
                     ) : null}
                   </div>
                 </Reveal>
@@ -386,15 +389,17 @@ export default function App() {
                       onRetry={() => setMapYear((year) => year)}
                     />
                   ) : (
-                    <Suspense fallback={<ChartSkeleton variant="map" />}>
-                      <WorldMap
-                        snapshot={snapshot}
-                        indicator={primaryMeta}
-                        year={mapYear}
-                        selectedCountry={country}
-                        onSelect={setCountry}
-                      />
-                    </Suspense>
+                    <LazyMount fallback={<ChartSkeleton variant="map" />}>
+                      <Suspense fallback={<ChartSkeleton variant="map" />}>
+                        <WorldMap
+                          snapshot={snapshot}
+                          indicator={primaryMeta}
+                          year={mapYear}
+                          selectedCountry={country}
+                          onSelect={setCountry}
+                        />
+                      </Suspense>
+                    </LazyMount>
                   )}
                 </Reveal>
 
@@ -434,9 +439,11 @@ export default function App() {
                 id="model-heading"
               />
               <Reveal className="card">
-                <Suspense fallback={<ChartSkeleton />}>
-                  <PredictionPanel country={country} indicators={selectedMeta} models={meta.models} />
-                </Suspense>
+                <LazyMount fallback={<ChartSkeleton />} rootMargin="800px 0px">
+                  <Suspense fallback={<ChartSkeleton />}>
+                    <PredictionPanel country={country} indicators={selectedMeta} models={meta.models} />
+                  </Suspense>
+                </LazyMount>
               </Reveal>
             </section>
 
