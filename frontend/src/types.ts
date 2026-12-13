@@ -2,6 +2,8 @@ export interface IndicatorMeta {
   key: string;
   label: string;
   group: string;
+  unit?: string | null;
+  unit_note?: string | null;
   environmental: boolean;
   observations: number;
   min: number | null;
@@ -33,6 +35,7 @@ export interface Meta {
   years: { min: number; max: number; all: number[] };
   dataset: DatasetInfo;
   models: ModelMeta[];
+  model_requirements?: { min_observations: number; max_horizon: number; note: string };
   ai: { configured: boolean; model: string | null; note: string | null };
   live: { provider: string; dataset: string; url: string; note: string; endpoint: string };
   api_version: string;

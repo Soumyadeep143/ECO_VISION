@@ -29,6 +29,7 @@ export function StatCards({
         const stats = seriesStats(values, years);
         const tone = index % 3 === 1 ? "sky" : index % 3 === 2 ? "clay" : "moss";
         const direction = stats ? (stats.delta > 0 ? "up" : stats.delta < 0 ? "down" : "flat") : "flat";
+        const thin = stats !== null && stats.count < 3;
 
         return (
           <article className={`stat-card stat-card--${tone}`} key={indicator.key}>
@@ -42,7 +43,10 @@ export function StatCards({
 
             {stats ? (
               <>
-                <p className="stat-card__value">{formatValue(stats.last.value)}</p>
+                <p className="stat-card__value">
+                  {formatValue(stats.last.value)}
+                  {indicator.unit ? <span className="stat-card__unit">{indicator.unit}</span> : null}
+                </p>
                 <p className={`stat-card__delta stat-card__delta--${direction}`}>
                   <span aria-hidden="true">{direction === "up" ? "▲" : direction === "down" ? "▼" : "■"}</span>
                   <span className="sr-only">
@@ -52,10 +56,20 @@ export function StatCards({
                   {stats.pct !== null ? <span className="stat-card__pct">{formatPercent(stats.pct)}</span> : null}
                   <span className="stat-card__delta-label">since {stats.first.year}</span>
                 </p>
-                <Sparkline values={values} tone={tone as "moss" | "sky" | "clay"} />
+                {thin ? (
+                  <p className="stat-card__thin">
+                    Only {stats.count} observation{stats.count === 1 ? "" : "s"} of this indicator in the selected
+                    range. Too few to read a trend from, so no trend line is drawn.
+                  </p>
+                ) : (
+                  <Sparkline values={values} tone={tone as "moss" | "sky" | "clay"} />
+                )}
                 <p className="stat-card__foot">
                   {stats.first.year} → {stats.last.year} · {stats.count} observations · {series?.continent ?? "—"}
                 </p>
+                {!indicator.unit ? (
+                  <p className="stat-card__foot stat-card__foot--note">{indicator.unit_note}</p>
+                ) : null}
               </>
             ) : (
               <p className="state__body">No observations of this indicator for the selected country and years.</p>

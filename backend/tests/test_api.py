@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+from ecovision import config
+
 
 def test_health(client):
     body = client.get("/api/health").get_json()
@@ -9,7 +11,7 @@ def test_health(client):
     assert body["dataset"]["rows"] == 4599
     assert body["dataset"]["countries"] == 219
     assert body["dataset"]["years"] == {"min": 1998, "max": 2018}
-    assert body["version"] == "2.0.1"
+    assert body["version"] == config.APP_VERSION
 
 
 def test_meta_contract(client):

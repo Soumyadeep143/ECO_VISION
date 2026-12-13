@@ -18,6 +18,10 @@ export function Method({ meta }: { meta: Meta }) {
         <ul className="method__list">
           <li>Missing years are gaps, not zeros: charts break the line and tables print a dash.</li>
           <li>No imputation, smoothing or gap filling is applied anywhere in the pipeline.</li>
+          <li>
+            Units: the source file documents none for its columns, so each indicator carries that statement in the UI
+            instead of a unit invented here.
+          </li>
           <li>Country names are matched to the 110m basemap where possible; the rest are listed, not hidden.</li>
         </ul>
       </article>
@@ -29,6 +33,12 @@ export function Method({ meta }: { meta: Meta }) {
           forward. The accuracy figures on this page are always the held-out ones.
         </p>
         <ul className="method__list">
+          {meta.model_requirements ? (
+            <li>
+              A series needs at least {meta.model_requirements.min_observations} observations before any model is
+              fitted; below that the API refuses the request rather than fitting a line to a handful of points.
+            </li>
+          ) : null}
           {meta.models.map((model) => (
             <li key={model.key}>
               <strong>{model.label}</strong> · {model.family}

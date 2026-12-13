@@ -7,7 +7,8 @@ from typing import Any
 import requests
 from flask import Blueprint, Response, jsonify, request
 
-from . import config, exports, insights, live, models
+from . import config
+from . import exports, insights, live, models
 from .data import INDICATORS, PROVENANCE, get_dataset
 
 bp = Blueprint("api", __name__, url_prefix="/api")
@@ -88,6 +89,11 @@ def meta():
     dataset = get_dataset()
     payload = dataset.meta()
     payload["models"] = models.available_models()
+    payload["model_requirements"] = {
+        "min_observations": models.MIN_OBSERVATIONS,
+        "max_horizon": models.MAX_HORIZON,
+        "note": "A series with fewer observations than this is refused rather than fitted.",
+    }
     payload["ai"] = {
         "configured": bool(config.GEMINI_API_KEY),
         "model": config.GEMINI_MODEL if config.GEMINI_API_KEY else None,
@@ -102,7 +108,7 @@ def meta():
         "note": live.SOURCE["note"],
         "endpoint": "/api/live/air-quality",
     }
-    payload["api_version"] = "2.0.0"
+    payload["api_version"] = config.APP_VERSION
     return jsonify(payload)
 
 

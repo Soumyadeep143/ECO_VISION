@@ -204,6 +204,11 @@ export function PredictionPanel({
             </div>
           </div>
 
+          <p className="chart-note chart-note--strong">
+            Observed values end at {lastObservedYear ?? "the last recorded year"}. Everything to the right of that line
+            is a projection from the selected model, not a measurement, and the shaded band is its uncertainty.
+          </p>
+
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={chartData} margin={{ top: 8, right: 14, bottom: 4, left: 0 }}>

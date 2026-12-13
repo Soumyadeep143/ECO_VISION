@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T13:04:12.648Z",
+  "startedAt": "2026-12-13T13:06:34.169Z",
   "viewports": [
     {
       "name": "360x800",
@@ -111,24 +111,6 @@
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png"
     },
     {
-      "name": "320x568",
-      "width": 320,
-      "height": 568,
-      "mobile": true,
-      "scrollWidth": 320,
-      "clientWidth": 320,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-320x568.png"
-    },
-    {
       "name": "1366x768",
       "width": 1366,
       "height": 768,
@@ -163,6 +145,24 @@
       "heroTitle": "Two decades of environmental signal, read country by country",
       "consoleErrors": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png"
+    },
+    {
+      "name": "320x568",
+      "width": 320,
+      "height": 568,
+      "mobile": true,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-320x568.png"
     }
   ],
   "workflows": [
@@ -345,9 +345,41 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
   "failures": [],
-  "finishedAt": "2026-12-13T13:04:30.190Z",
+  "finishedAt": "2026-12-13T13:06:45.078Z",
   "ok": true
 }

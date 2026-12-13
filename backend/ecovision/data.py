@@ -115,6 +115,12 @@ class Dataset:
             stats[key] = {
                 **INDICATORS[key],
                 "key": key,
+                # The bundled file documents no unit for any column. Rather than
+                # invent one, the API says so and the UI repeats it.
+                "unit": INDICATORS[key].get("unit") or None,
+                "unit_note": None
+                if INDICATORS[key].get("unit")
+                else "The source file documents no unit for this column; the values are shown exactly as recorded.",
                 "observations": int(column.size),
                 "min": float(column.min()) if column.size else None,
                 "max": float(column.max()) if column.size else None,

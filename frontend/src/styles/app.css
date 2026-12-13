@@ -585,6 +585,20 @@ select {
   line-height: 1.62;
 }
 
+.hero__note {
+  max-width: 56ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--on-invert) 74%, transparent);
+  border-left: 2px solid rgba(159, 224, 192, 0.5);
+  padding-left: 11px;
+}
+
+.hero__note-strong {
+  color: var(--on-invert);
+  font-weight: 600;
+}
+
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -1436,6 +1450,32 @@ input[type="range"] {
 .stat-card__delta-label {
   color: var(--muted-2);
   font-size: 12px;
+}
+
+.stat-card__unit {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: 6px;
+  letter-spacing: 0;
+}
+
+.stat-card__thin {
+  font-size: 12px;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-radius: var(--radius-xs);
+  padding: 7px 9px;
+  line-height: 1.5;
+}
+
+.stat-card__foot--note {
+  color: var(--muted);
+}
+
+.chart-note--strong {
+  color: var(--ink-soft);
+  font-size: 12.5px;
 }
 
 .stat-card__foot {

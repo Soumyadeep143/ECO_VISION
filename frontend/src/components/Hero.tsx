@@ -46,6 +46,12 @@ export function Hero({
             names its source, missing years stay missing, and model accuracy is scored on years the model never saw.
           </p>
 
+          <p className="hero__note">
+            <span className="hero__note-strong">Historical observations only.</span> The dataset ends in{" "}
+            {meta ? meta.years.max : 2018}. Nothing after that year is an observation; where a model projects forward,
+            the chart labels it as a projection.
+          </p>
+
           <div className="hero__actions">
             <a className="button button--primary" href="#geography">
               Open the world map
