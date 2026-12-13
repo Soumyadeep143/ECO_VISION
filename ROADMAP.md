@@ -13,7 +13,7 @@ Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFI
 | 5 | Never imply historical data is current condition | VERIFIED | Live card labelled present-day; dataset labelled historical in hero, method, footer |
 | 6 | Every displayed metric traces to the dataset or API | VERIFIED | Harness asserts hero counters vs `/api/meta` and the stat card vs `/api/series` |
 | 7 | Twelve viewports, no overflow, no invisible sections | VERIFIED (local build) | 12/12 in `docs/qa/report.json`; re-run against the live URL once deployed |
-| 8 | Frontend deployed with the above | BLOCKED | No Vercel deployment for four pushes; see DEPLOYMENT_REPORT.md |
+| 8 | Frontend deployed with the above | BLOCKED (verified cause: Vercel account build rate limit) | The deployment list was never a health check. The commit status on each pushed SHA is: `eefffb7`, `6c86701` and `7f18d40` all read context `Vercel`, state `failure`, "Deployment rate limited - retry in 24 hours", target `https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit`. `765eb01` reads `success` and did deploy (01:47 IST), and the live bundle is byte-identical to the local build of that commit. The webhook fires and Vercel refuses to build; a refused build creates no deployment record at all, which is why it looked like a dead git link. A slot frees occasionally, so each real commit is a free chance at one; refused pushes cost nothing. Live site is therefore three commits behind HEAD. |
 
 ## P1 — product quality
 
@@ -32,3 +32,15 @@ Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFI
 | 1 | Additional datasets with per-dataset provenance and units | NOT STARTED |
 | 2 | User accounts and saved views (would need a database and auth) | NOT STARTED |
 | 3 | Time-series anomaly detection with stated false-positive rates | NOT STARTED |
+
+## Operational lessons
+
+- The deployment list is not a health check; the commit status on the pushed SHA is.
+  A refused build leaves no deployment record, so an empty list looks identical to a
+  broken integration.
+- A section-scoped screenshot makes Chromium paint fixed and sticky elements at their
+  document offset, which invents visual defects that do not exist on the page.
+- A measurement is only as good as its instrument: an ad-hoc overflow probe without
+  mobile emulation reported 168px of overflow the harness disproved at the same width.
+- A hard-coded height outlives the layout it was written for; the indicator card
+  carried a 223px reservation long after its three-row chip block stopped existing.
