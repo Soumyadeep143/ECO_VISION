@@ -1,18 +1,27 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, getGlobal, getMeta, getRank, getSeries } from "./api";
 import type { GlobalSnapshot, Meta, RankResponse, SeriesResponse } from "./types";
 import { Header } from "./components/Header";
+import { Hero } from "./components/Hero";
 import { FilterBar } from "./components/FilterBar";
 import { StatCards } from "./components/StatCards";
-import { TrendChart } from "./components/TrendChart";
-import { WorldMap } from "./components/WorldMap";
 import { RankingPanel } from "./components/RankingPanel";
-import { PredictionPanel } from "./components/PredictionPanel";
 import { LivePanel } from "./components/LivePanel";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ExportBar } from "./components/ExportBar";
+import { FieldNotes } from "./components/FieldNotes";
+import { Method } from "./components/Method";
 import { Footer } from "./components/Footer";
+import { Reveal } from "./components/Reveal";
 import { ChartSkeleton, EmptyState, ErrorState, StatSkeleton } from "./components/StateViews";
+
+// Heavy chart and map libraries load on demand, so the first paint is HTML,
+// fonts and one photograph rather than a charting runtime.
+const TrendChart = lazy(() => import("./components/TrendChart").then((module) => ({ default: module.TrendChart })));
+const WorldMap = lazy(() => import("./components/WorldMap").then((module) => ({ default: module.WorldMap })));
+const PredictionPanel = lazy(() =>
+  import("./components/PredictionPanel").then((module) => ({ default: module.PredictionPanel })),
+);
 
 type LoadState = "idle" | "loading" | "ready" | "error" | "empty";
 
@@ -31,6 +40,39 @@ function useTheme() {
   }, [theme]);
 
   return { theme, toggle: () => setTheme((current) => (current === "dark" ? "light" : "dark")) };
+}
+
+function SectionHead({
+  index,
+  eyebrow,
+  title,
+  hint,
+  id,
+  children,
+}: {
+  index: string;
+  eyebrow: string;
+  title: string;
+  hint?: string;
+  id: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Reveal className="section__head">
+      <div>
+        <p className="section__eyebrow">
+          <span className="section__index" aria-hidden="true">
+            {index}
+          </span>
+          {eyebrow}
+        </p>
+        <h2 className="section__title" id={id}>
+          {title}
+        </h2>
+      </div>
+      {hint ? <p className="section__hint">{hint}</p> : children}
+    </Reveal>
+  );
 }
 
 export default function App() {
@@ -168,42 +210,13 @@ export default function App() {
 
   return (
     <div id="top">
-      <a className="sr-only" href="#main">
+      <a className="skip-link" href="#main">
         Skip to content
       </a>
       <Header dataset={meta?.dataset ?? null} theme={theme} onToggleTheme={toggle} />
 
       <main className="shell" id="main">
-        <section className="hero">
-          <p className="hero__eyebrow">Environmental analytics</p>
-          <h1 className="hero__title">
-            Two decades of environmental and economic signal, <em>country by country</em>.
-          </h1>
-          <p className="hero__lede">
-            EcoVision reads the dataset that ships with this repository, 4,599 rows of environmental, economic and
-            social indicators for 219 countries between 1998 and 2018, and pairs it with live air quality for wherever
-            you point it. Every chart says where its numbers came from, and model output is scored on years it never
-            saw.
-          </p>
-          <div className="hero__facts">
-            <div className="fact">
-              <span className="fact__label">Historical</span>
-              <span className="fact__value">1998–2018 · 4,599 rows</span>
-            </div>
-            <div className="fact">
-              <span className="fact__label">Indicators</span>
-              <span className="fact__value">13 across emissions, energy, economy, society</span>
-            </div>
-            <div className="fact">
-              <span className="fact__label">Live</span>
-              <span className="fact__value">Open-Meteo air quality</span>
-            </div>
-            <div className="fact">
-              <span className="fact__label">Models</span>
-              <span className="fact__value">5, each backtested on held-out years</span>
-            </div>
-          </div>
-        </section>
+        <Hero meta={meta} country={country} onCountry={setCountry} />
 
         {metaState === "loading" ? (
           <div className="grid grid--stats" aria-busy="true">
@@ -231,19 +244,14 @@ export default function App() {
               onEnd={(year) => setRange((current) => ({ ...current, end: Math.max(year, current.start + 1) }))}
             />
 
-            <section className="section" aria-labelledby="overview-heading">
-              <div className="section__head">
-                <div>
-                  <p className="section__eyebrow">01 — Snapshot</p>
-                  <h2 className="section__title" id="overview-heading">
-                    {country}, {range.start}–{range.end}
-                  </h2>
-                </div>
-                <p className="section__hint">
-                  Latest recorded value in the selected range, with the change since the first recorded year. Missing
-                  years are skipped, never filled in.
-                </p>
-              </div>
+            <section className="section" id="overview" aria-labelledby="overview-heading">
+              <SectionHead
+                index="01"
+                eyebrow="Snapshot"
+                title={`${country}, ${range.start}–${range.end}`}
+                hint="Latest recorded value in the selected range, with the change since the first recorded year. Missing years are skipped, never filled in."
+                id="overview-heading"
+              />
               {seriesState === "loading" ? (
                 <div className="grid grid--stats" aria-busy="true">
                   <StatSkeleton />
@@ -254,14 +262,14 @@ export default function App() {
               )}
             </section>
 
-            <section className="section" aria-labelledby="trend-heading">
-              <div className="section__head">
-                <div>
-                  <p className="section__eyebrow">02 — Trend</p>
-                  <h2 className="section__title" id="trend-heading">
-                    Recorded series
-                  </h2>
-                </div>
+            <section className="section" id="trend" aria-labelledby="trend-heading">
+              <SectionHead
+                index="02"
+                eyebrow="Trend"
+                title="The recorded series"
+                hint="Observed values only. A gap in the record is drawn as a gap."
+                id="trend-heading"
+              >
                 <div className="seg" role="group" aria-label="Chart scale">
                   <button
                     type="button"
@@ -282,14 +290,13 @@ export default function App() {
                     Indexed
                   </button>
                 </div>
-              </div>
-              <div className="grid grid--2">
-                <div className="card">
+              </SectionHead>
+
+              <div className="grid grid--2 grid--trend">
+                <Reveal className="card card--chart">
                   <div className="card__head">
                     <div>
-                      <p className="card__title">
-                        {selectedMeta.map((indicator) => indicator.label).join(" · ")}
-                      </p>
+                      <p className="card__title">{selectedMeta.map((indicator) => indicator.label).join(" · ")}</p>
                       <p className="card__meta">
                         {series ? `${series.years.length} recorded years · ${series.continent ?? ""}` : "…"}
                       </p>
@@ -311,12 +318,18 @@ export default function App() {
                         message={`${country} has no recorded values for the selected indicators between ${range.start} and ${range.end}. Widen the year range or pick another indicator.`}
                       />
                     ) : series ? (
-                      <TrendChart series={series} indicators={selectedMeta} mode={selectedMeta.length > 1 ? "index" : mode} />
+                      <Suspense fallback={<ChartSkeleton />}>
+                        <TrendChart
+                          series={series}
+                          indicators={selectedMeta}
+                          mode={selectedMeta.length > 1 ? "index" : mode}
+                        />
+                      </Suspense>
                     ) : null}
                   </div>
-                </div>
+                </Reveal>
 
-                <div className="card">
+                <Reveal className="card" delay={60}>
                   <div className="card__head">
                     <div>
                       <p className="card__title">Live air quality</p>
@@ -324,21 +337,20 @@ export default function App() {
                     </div>
                   </div>
                   <LivePanel country={country} />
-                </div>
+                </Reveal>
               </div>
             </section>
 
-            <section className="section" aria-labelledby="map-heading">
-              <div className="section__head">
-                <div>
-                  <p className="section__eyebrow">03 — Geography</p>
-                  <h2 className="section__title" id="map-heading">
-                    Where {primaryMeta?.label ?? "the indicator"} lands
-                  </h2>
-                </div>
-                <div className="field" style={{ minWidth: 220 }}>
+            <section className="section" id="geography" aria-labelledby="map-heading">
+              <SectionHead
+                index="03"
+                eyebrow="Geography"
+                title={`Where ${primaryMeta?.label ?? "the indicator"} lands`}
+                id="map-heading"
+              >
+                <div className="field field--year-slider">
                   <label className="field__label" htmlFor="map-year">
-                    Map year · {mapYear}
+                    Map year <span className="field__hint">{mapYear}</span>
                   </label>
                   <input
                     id="map-year"
@@ -350,9 +362,10 @@ export default function App() {
                     onChange={(event) => setMapYear(Number(event.target.value))}
                   />
                 </div>
-              </div>
-              <div className="grid grid--2">
-                <div className="card">
+              </SectionHead>
+
+              <div className="grid grid--map">
+                <Reveal className="card card--map">
                   <div className="card__head">
                     <p className="card__title">Global comparison</p>
                     <span className="badge badge--quiet">cross-section</span>
@@ -366,17 +379,19 @@ export default function App() {
                       onRetry={() => setMapYear((year) => year)}
                     />
                   ) : (
-                    <WorldMap
-                      snapshot={snapshot}
-                      indicator={primaryMeta}
-                      year={mapYear}
-                      selectedCountry={country}
-                      onSelect={setCountry}
-                    />
+                    <Suspense fallback={<ChartSkeleton />}>
+                      <WorldMap
+                        snapshot={snapshot}
+                        indicator={primaryMeta}
+                        year={mapYear}
+                        selectedCountry={country}
+                        onSelect={setCountry}
+                      />
+                    </Suspense>
                   )}
-                </div>
+                </Reveal>
 
-                <div className="card">
+                <Reveal className="card card--rank" delay={60}>
                   <div className="card__head">
                     <div>
                       <p className="card__title">Ranking</p>
@@ -399,43 +414,39 @@ export default function App() {
                       onSelect={setCountry}
                     />
                   )}
-                </div>
+                </Reveal>
               </div>
             </section>
 
-            <section className="section" aria-labelledby="model-heading">
-              <div className="section__head">
-                <div>
-                  <p className="section__eyebrow">04 — Model</p>
-                  <h2 className="section__title" id="model-heading">
-                    Backtest, then forecast
-                  </h2>
-                </div>
-                <p className="section__hint">
-                  The last years of the series are held out, the model is scored on them, then refit on everything to
-                  project forward. Accuracy numbers always describe unseen years.
-                </p>
-              </div>
-              <div className="card">
-                <PredictionPanel country={country} indicators={selectedMeta} models={meta.models} />
-              </div>
+            <section className="section" id="model" aria-labelledby="model-heading">
+              <SectionHead
+                index="04"
+                eyebrow="Model"
+                title="Backtest, then forecast"
+                hint="The last years of the series are held out, the model is scored on them, then refit on everything to project forward. Accuracy numbers always describe unseen years."
+                id="model-heading"
+              />
+              <Reveal className="card">
+                <Suspense fallback={<ChartSkeleton />}>
+                  <PredictionPanel country={country} indicators={selectedMeta} models={meta.models} />
+                </Suspense>
+              </Reveal>
             </section>
 
-            <section className="section" aria-labelledby="insights-heading">
-              <div className="section__head">
-                <div>
-                  <p className="section__eyebrow">05 — Reading</p>
-                  <h2 className="section__title" id="insights-heading">
-                    What the numbers say
-                  </h2>
-                </div>
-              </div>
+            <section className="section" id="reading" aria-labelledby="reading-heading">
+              <SectionHead
+                index="05"
+                eyebrow="Reading"
+                title="What the numbers say"
+                hint="Arithmetic over the selected rows, reproducible from the data, with a downloadable copy of the same figures."
+                id="reading-heading"
+              />
               <div className="grid grid--2">
-                <div className="card">
+                <Reveal className="card">
                   <div className="card__head">
                     <div>
                       <p className="card__title">Computed observations</p>
-                      <p className="card__meta">Arithmetic over the selected rows, reproducible from the data</p>
+                      <p className="card__meta">Every figure below is arithmetic over the selected rows</p>
                     </div>
                   </div>
                   <InsightsPanel
@@ -446,9 +457,9 @@ export default function App() {
                     aiConfigured={meta.ai.configured}
                     aiModel={meta.ai.model}
                   />
-                </div>
+                </Reveal>
 
-                <div className="card">
+                <Reveal className="card" delay={60}>
                   <div className="card__head">
                     <div>
                       <p className="card__title">Download</p>
@@ -462,49 +473,58 @@ export default function App() {
                     end={range.end}
                     algorithm={meta.models[1]?.key}
                   />
-                  <div style={{ marginTop: 12 }}>
-                    <p className="card__meta" style={{ marginBottom: 6 }}>
-                      API surface used by this page
-                    </p>
-                    <div className="table-scroll">
-                    <table className="table">
-                      <tbody>
-                        <tr>
-                          <td style={{ textAlign: "left" }}>
-                            <code>GET /api/meta</code>
-                          </td>
-                          <td style={{ textAlign: "left" }}>dataset index, indicators, models</td>
-                        </tr>
-                        <tr>
-                          <td style={{ textAlign: "left" }}>
-                            <code>GET /api/series</code>
-                          </td>
-                          <td style={{ textAlign: "left" }}>recorded values for a country</td>
-                        </tr>
-                        <tr>
-                          <td style={{ textAlign: "left" }}>
-                            <code>GET /api/global</code>
-                          </td>
-                          <td style={{ textAlign: "left" }}>cross-section for the map</td>
-                        </tr>
-                        <tr>
-                          <td style={{ textAlign: "left" }}>
-                            <code>POST /api/analyze</code>
-                          </td>
-                          <td style={{ textAlign: "left" }}>holdout backtest and forecast</td>
-                        </tr>
-                        <tr>
-                          <td style={{ textAlign: "left" }}>
-                            <code>GET /api/live/air-quality</code>
-                          </td>
-                          <td style={{ textAlign: "left" }}>live readings from Open-Meteo</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                    </div>
+                  <div className="api-block">
+                    <p className="card__meta">API surface used by this page</p>
+                    <dl className="api-list">
+                      <div>
+                        <dt>
+                          <code>GET /api/meta</code>
+                        </dt>
+                        <dd>dataset index, indicators, models</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <code>GET /api/series</code>
+                        </dt>
+                        <dd>recorded values for a country</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <code>GET /api/global</code>
+                        </dt>
+                        <dd>cross-section for the map</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <code>POST /api/analyze</code>
+                        </dt>
+                        <dd>holdout backtest and forecast</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <code>GET /api/live/air-quality</code>
+                        </dt>
+                        <dd>live readings from Open-Meteo</dd>
+                      </div>
+                    </dl>
                   </div>
-                </div>
+                </Reveal>
               </div>
+            </section>
+
+            <FieldNotes />
+
+            <section className="section" id="method" aria-labelledby="method-heading">
+              <SectionHead
+                index="06"
+                eyebrow="Method"
+                title="Provenance and limits"
+                hint="What this dashboard can and cannot tell you, stated where it can be checked."
+                id="method-heading"
+              />
+              <Reveal>
+                <Method meta={meta} />
+              </Reveal>
             </section>
 
             <Footer meta={meta} />

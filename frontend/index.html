@@ -3,19 +3,48 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EcoVision — environmental and economic trend dashboard</title>
+    <title>EcoVision — environmental intelligence for 219 countries</title>
     <meta
       name="description"
       content="Explore 21 years of environmental and economic indicators for 219 countries, backtest trend models on held-out years, and read live air quality."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
-      rel="stylesheet"
+    <link rel="canonical" href="https://ecovision-soumyadeep143s-projects.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EcoVision" />
+    <meta property="og:title" content="EcoVision — environmental intelligence for 219 countries" />
+    <meta
+      property="og:description"
+      content="4,599 recorded observations across 13 environmental and economic indicators, with held-out model backtests and live air quality."
     />
-    <meta name="theme-color" content="#F3F7F2" />
+    <meta property="og:url" content="https://ecovision-soumyadeep143s-projects.vercel.app/" />
+    <meta property="og:image" content="https://ecovision-soumyadeep143s-projects.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EcoVision: a satellite view of Earth beside the product name." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="EcoVision — environmental intelligence for 219 countries" />
+    <meta
+      name="twitter:description"
+      content="Country-level environmental and economic trends, held-out model backtests, and live air quality."
+    />
+    <meta name="twitter:image" content="https://ecovision-soumyadeep143s-projects.vercel.app/og.png" />
+
+    <meta name="theme-color" content="#f7f9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <link rel="preload" href="/fonts/instrument-sans-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      href="/img/globe-720.webp"
+      imagesrcset="/img/globe-480.webp 480w, /img/globe-720.webp 720w, /img/globe-960.webp 960w"
+      imagesizes="(max-width: 900px) 62vw, 340px"
+      fetchpriority="high"
+    />
+
     <script>
       // Set the theme before paint so a stored preference never flashes.
       (function () {
@@ -28,9 +57,30 @@
         }
       })();
     </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "EcoVision",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "url": "https://ecovision-soumyadeep143s-projects.vercel.app/",
+        "description": "Country-level environmental and economic trend analysis across 219 countries and 13 indicators, with held-out model backtests and live air quality.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; padding: 24px">
+        EcoVision is an interactive dashboard and needs JavaScript. The underlying API is open: see
+        <a href="https://ecovision-api-kur0.onrender.com/api/health">/api/health</a> and
+        <a href="https://ecovision-api-kur0.onrender.com/api/meta">/api/meta</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

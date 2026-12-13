@@ -1,0 +1,247 @@
+/**
+ * Quality gate for the EcoVision frontend.
+ *
+ * Runs the built site at the eight viewport sizes the brief names, captures a
+ * screenshot of each, and fails loudly on horizontal overflow, console errors,
+ * a page-level error state, or a broken main workflow. It writes a JSON report
+ * and PNGs to docs/qa/ so the evidence travels with the repository.
+ *
+ * Usage: node scripts/qa.mjs [url]   (default http://127.0.0.1:4173)
+ */
+import { chromium } from "playwright";
+import fs from "node:fs";
+import path from "node:path";
+
+const BASE = process.argv[2] ?? process.env.QA_URL ?? "http://127.0.0.1:4173";
+const OUT = path.resolve("docs/qa");
+const ALL_VIEWPORTS = [
+  { name: "360x800", width: 360, height: 800, mobile: true },
+  { name: "390x844", width: 390, height: 844, mobile: true },
+  { name: "430x932", width: 430, height: 932, mobile: true },
+  { name: "768x1024", width: 768, height: 1024, mobile: false },
+  { name: "1024x768", width: 1024, height: 768, mobile: false },
+  { name: "1366x768", width: 1366, height: 768, mobile: false },
+  { name: "1440x900", width: 1440, height: 900, mobile: false },
+  { name: "1920x1080", width: 1920, height: 1080, mobile: false },
+];
+
+const only = (process.env.QA_ONLY ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+const VIEWPORTS = only.length ? ALL_VIEWPORTS.filter((v) => only.includes(v.name)) : ALL_VIEWPORTS;
+const SKIP_WORKFLOW = process.env.QA_SKIP_WORKFLOW === "1";
+
+fs.mkdirSync(OUT, { recursive: true });
+
+const report = { url: BASE, startedAt: new Date().toISOString(), viewports: [], workflows: [], failures: [] };
+
+function fail(message) {
+  report.failures.push(message);
+  console.log(`  FAIL ${message}`);
+}
+
+async function settle(page) {
+  // The dashboard is ready when the hero has rendered and the first data call
+  // has resolved into either cards or an explicit error state.
+  await page.waitForSelector(".hero__title", { timeout: 20000 });
+  await page.waitForFunction(
+    () =>
+      Boolean(
+        document.querySelector(".stat-card") ||
+          document.querySelector(".state--error") ||
+          document.querySelector(".console"),
+      ),
+    { timeout: 30000 },
+  );
+  await page.waitForTimeout(600);
+}
+
+async function scrollThrough(page) {
+  // Reveal animations and lazy chunks only mount once their section is near.
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < height; y += 900) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(60);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+}
+
+const browser = await chromium.launch();
+
+for (const viewport of VIEWPORTS) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    deviceScaleFactor: 1,
+    isMobile: viewport.mobile,
+    hasTouch: viewport.mobile,
+  });
+  const page = await context.newPage();
+  const consoleErrors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => consoleErrors.push(`pageerror: ${error.message}`));
+
+  console.log(`\n== ${viewport.name}`);
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  try {
+    await settle(page);
+  } catch (error) {
+    fail(`${viewport.name}: page did not become ready (${error.message.split("\n")[0]})`);
+  }
+  await scrollThrough(page);
+
+  const metrics = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const overflowing = [...document.querySelectorAll("body *")]
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && (rect.right > doc.clientWidth + 2 || rect.left < -2);
+      })
+      .slice(0, 6)
+      .map((element) => `${element.tagName.toLowerCase()}.${(element.className || "").toString().split(" ")[0]}`);
+    return {
+      scrollWidth: doc.scrollWidth,
+      clientWidth: doc.clientWidth,
+      horizontalOverflow: doc.scrollWidth - doc.clientWidth,
+      overflowing,
+      hasErrorState: Boolean(document.querySelector(".state--error")),
+      cardCount: document.querySelectorAll(".stat-card").length,
+      mapRendered: Boolean(document.querySelector(".map__country")),
+      imageCount: document.querySelectorAll("img").length,
+      brokenImages: [...document.querySelectorAll("img")].filter((img) => img.complete && img.naturalWidth === 0).length,
+      heroTitle: document.querySelector(".hero__title")?.textContent?.trim().slice(0, 60) ?? null,
+    };
+  });
+
+  if (metrics.horizontalOverflow > 1) {
+    fail(`${viewport.name}: horizontal overflow of ${metrics.horizontalOverflow}px (${metrics.overflowing.join(", ")})`);
+  }
+  if (metrics.hasErrorState) fail(`${viewport.name}: an error state is visible`);
+  if (metrics.brokenImages > 0) fail(`${viewport.name}: ${metrics.brokenImages} broken image(s)`);
+  if (consoleErrors.length) fail(`${viewport.name}: console errors: ${consoleErrors.slice(0, 3).join(" | ")}`);
+
+  const shot = path.join(OUT, `ecovision-${viewport.name}.png`);
+  await page.screenshot({ path: shot, fullPage: true });
+  report.viewports.push({ ...viewport, ...metrics, consoleErrors, screenshot: shot });
+  await context.close();
+}
+
+// ---- Main workflow at desktop size -----------------------------------------
+if (!SKIP_WORKFLOW) {
+  console.log("\n== workflow");
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await settle(page);
+
+  const step = async (name, action) => {
+    try {
+      await action();
+      report.workflows.push({ step: name, ok: true });
+      console.log(`  ok   ${name}`);
+    } catch (error) {
+      report.workflows.push({ step: name, ok: false, error: error.message.split("\n")[0] });
+      fail(`workflow: ${name} (${error.message.split("\n")[0]})`);
+    }
+  };
+
+  await step("search a country and load it", async () => {
+    const input = page.locator(".console__fields .combobox__input");
+    await input.click();
+    await input.fill("Brazil");
+    await page.waitForSelector(".combobox__option");
+    await page.locator(".combobox__option", { hasText: "Brazil" }).first().click();
+    await page.waitForFunction(
+      () => document.querySelector("#overview-heading")?.textContent?.includes("Brazil"),
+      { timeout: 20000 },
+    );
+  });
+
+  await step("toggle a second indicator", async () => {
+    const chips = page.locator(".console__fields .chip-toggle");
+    const before = await page.locator(".stat-card").count();
+    await chips.nth(1).click();
+    await page.waitForFunction((count) => document.querySelectorAll(".stat-card").length >= count, before, {
+      timeout: 20000,
+    });
+  });
+
+  await step("select a country from the ranking", async () => {
+    await page.locator("#geography").scrollIntoViewIfNeeded();
+    const row = page.locator(".rank-row").first();
+    await row.waitFor({ timeout: 20000 });
+    await row.click();
+    await page.waitForTimeout(500);
+  });
+
+  await step("select a country from the map", async () => {
+    const country = page.locator(".map__country--interactive").nth(3);
+    await country.click({ force: true });
+    await page.waitForTimeout(500);
+  });
+
+  await step("run the backtest and forecast", async () => {
+    await page.locator("#model").scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: /Run backtest/i }).click();
+    await page.waitForSelector(".metric__value", { timeout: 45000 });
+    const text = await page.locator(".metric__value").first().textContent();
+    if (!text || text === "n/a") throw new Error(`held-out R² came back as ${text}`);
+  });
+
+  await step("open the mobile filter sheet", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator(".console__summary").click();
+    await page.waitForSelector(".sheet__panel", { timeout: 10000 });
+    await page.locator(".sheet__panel .combobox__input").fill("Kenya");
+    await page.waitForSelector(".sheet__panel .combobox__option");
+    await page.locator(".sheet__panel .combobox__option", { hasText: "Kenya" }).first().click();
+    await page.locator(".sheet__foot .button").click();
+    await page.waitForFunction(
+      () => document.querySelector("#overview-heading")?.textContent?.includes("Kenya"),
+      { timeout: 20000 },
+    );
+  });
+
+  await step("open the section drawer", async () => {
+    await page.locator(".nav__toggle").click();
+    await page.waitForSelector(".drawer__panel", { timeout: 10000 });
+    await page.locator(".drawer__link", { hasText: "Method" }).click();
+    await page.waitForSelector("#method", { timeout: 10000 });
+  });
+
+  if (errors.length) fail(`workflow console errors: ${errors.slice(0, 3).join(" | ")}`);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(OUT, "ecovision-workflow-desktop.png"), fullPage: true });
+  await context.close();
+}
+
+await browser.close();
+
+report.finishedAt = new Date().toISOString();
+const merged = path.join(OUT, "report.json");
+if (fs.existsSync(merged) && only.length) {
+  try {
+    const previous = JSON.parse(fs.readFileSync(merged, "utf8"));
+    report.viewports = [...previous.viewports.filter((v) => !only.includes(v.name)), ...report.viewports];
+    report.workflows = [...previous.workflows, ...report.workflows];
+  } catch {}
+}
+report.ok = report.failures.length === 0;
+fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2));
+
+console.log("\n---- summary ----");
+for (const entry of report.viewports) {
+  console.log(
+    `${entry.name.padEnd(10)} overflow=${String(entry.horizontalOverflow).padStart(3)}px  cards=${entry.cardCount}  map=${entry.mapRendered}  images=${entry.imageCount}`,
+  );
+}
+console.log(`failures: ${report.failures.length}`);
+if (!report.ok) process.exitCode = 1;

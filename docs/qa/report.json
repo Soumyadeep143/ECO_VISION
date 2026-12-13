@@ -1,0 +1,248 @@
+{
+  "url": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-13T12:52:40.162Z",
+  "viewports": [
+    {
+      "name": "360x800",
+      "width": 360,
+      "height": 800,
+      "mobile": true,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-360x800.png"
+    },
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png"
+    },
+    {
+      "name": "430x932",
+      "width": 430,
+      "height": 932,
+      "mobile": true,
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-430x932.png"
+    },
+    {
+      "name": "768x1024",
+      "width": 768,
+      "height": 1024,
+      "mobile": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-768x1024.png"
+    },
+    {
+      "name": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "mobile": false,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1024x768.png"
+    },
+    {
+      "name": "1366x768",
+      "width": 1366,
+      "height": 768,
+      "mobile": false,
+      "scrollWidth": 1366,
+      "clientWidth": 1366,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png"
+    },
+    {
+      "name": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1440x900.png"
+    },
+    {
+      "name": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "mobile": false,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png"
+    }
+  ],
+  "workflows": [
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": false,
+      "error": "locator.fill: Timeout 30000ms exceeded."
+    },
+    {
+      "step": "open the section drawer",
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded."
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": false,
+      "error": "locator.fill: Timeout 30000ms exceeded."
+    },
+    {
+      "step": "open the section drawer",
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded."
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": false,
+      "error": "locator.click: Error: strict mode violation: getByRole('button', { name: 'Done' }) resolved to 2 elements:"
+    },
+    {
+      "step": "open the section drawer",
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded."
+    }
+  ],
+  "failures": [
+    "workflow: open the mobile filter sheet (locator.click: Error: strict mode violation: getByRole('button', { name: 'Done' }) resolved to 2 elements:)",
+    "workflow: open the section drawer (locator.click: Timeout 30000ms exceeded.)"
+  ],
+  "finishedAt": "2026-12-13T12:53:15.762Z",
+  "ok": false
+}

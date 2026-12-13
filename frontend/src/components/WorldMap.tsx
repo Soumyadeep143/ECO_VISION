@@ -1,11 +1,15 @@
 import { useMemo, useRef, useState } from "react";
+import { geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
 import type { GlobalSnapshot, IndicatorMeta } from "../types";
 import { formatValue } from "../lib/format";
 import { getBasemap, shapeForCountry } from "../lib/geo";
 
 // Single-hue sequential classes: magnitude only, no good/bad implication.
-const CLASS_COLORS = ["#eef4ef", "#d3e7d9", "#a9d2b8", "#6fb08d", "#357a5b"];
+const CLASS_COLORS = ["var(--map-1)", "var(--map-2)", "var(--map-3)", "var(--map-4)", "var(--map-5)"];
 const STEPS = CLASS_COLORS.length;
+
+const WIDTH = 960;
+const HEIGHT = 480;
 
 export function WorldMap({
   snapshot,
@@ -20,9 +24,17 @@ export function WorldMap({
   selectedCountry: string;
   onSelect: (country: string) => void;
 }) {
-  const basemap = useMemo(() => getBasemap(), []);
+  const basemap = useMemo(() => getBasemap(WIDTH, HEIGHT), []);
   const containerRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ x: number; y: number; country: string; value: number | null } | null>(null);
+
+  // Same projection the basemap uses, so the graticule lines up with the coastlines.
+  const graticule = useMemo(() => {
+    const projection = geoEquirectangular()
+      .scale(WIDTH / (2 * Math.PI))
+      .translate([WIDTH / 2, HEIGHT / 2 + 18]);
+    return geoPath(projection)(geoGraticule10()) ?? "";
+  }, []);
 
   const values = useMemo(() => {
     const map = new Map<string, number>();
@@ -39,6 +51,7 @@ export function WorldMap({
     return {
       min: sorted[0],
       max: sorted[sorted.length - 1],
+      median: at(0.5),
       thresholds: [0.2, 0.4, 0.6, 0.8].map(at),
     };
   }, [snapshot]);
@@ -68,70 +81,96 @@ export function WorldMap({
     [basemap, snapshot],
   );
 
+  const label = `${indicator?.label ?? "Indicator"}, ${year}`;
+
   return (
     <div className="map" ref={containerRef}>
-      <svg viewBox="0 0 960 480" role="img" aria-label={`World map of ${indicator?.label ?? "indicator"} in ${year}`}>
-        {basemap.shapes.map((shape) => {
-          const country = shapeToCountry.get(shape.name);
-          const value = country ? (values.get(country) ?? null) : null;
-          const selected = country === selectedCountry;
-          const fill = value === null || !scale ? "var(--map-empty)" : CLASS_COLORS[classOf(value)];
-          return (
-            <path
-              key={shape.name}
-              d={shape.path}
-              className={`map__country${country ? " map__country--interactive" : ""}${selected ? " map__country--selected" : ""}`}
-              style={{ fill }}
-              onMouseMove={(event) => {
-                if (!country) return;
-                const rect = containerRef.current?.getBoundingClientRect();
-                if (!rect) return;
-                setHover({
-                  x: event.clientX - rect.left,
-                  y: event.clientY - rect.top,
-                  country,
-                  value: value ?? null,
-                });
-              }}
-              onMouseLeave={() => setHover(null)}
-              onClick={() => {
-                if (country) onSelect(country);
-              }}
-            />
-          );
-        })}
-      </svg>
+      <div className="map__frame">
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          role="img"
+          aria-label={`World map of ${label}. ${snapshot ? `${snapshot.rows.length} countries have a recorded value.` : "Values are loading."} Use the ranking list beside the map to pick a country with the keyboard.`}
+          aria-describedby="map-note"
+          onPointerLeave={() => setHover(null)}
+        >
+          <rect className="map__ocean" x="0" y="0" width={WIDTH} height={HEIGHT} rx="10" />
+          <path className="map__graticule" d={graticule} aria-hidden="true" />
+          {basemap.shapes.map((shape) => {
+            const country = shapeToCountry.get(shape.name);
+            const value = country ? (values.get(country) ?? null) : null;
+            const selected = country === selectedCountry;
+            const fill = value === null || !scale ? "var(--map-empty)" : CLASS_COLORS[classOf(value)];
+            return (
+              <path
+                key={shape.name}
+                d={shape.path}
+                className={`map__country${country ? " map__country--interactive" : ""}${selected ? " map__country--selected" : ""}`}
+                style={{ fill }}
+                onPointerMove={(event) => {
+                  if (!country) return;
+                  const rect = containerRef.current?.getBoundingClientRect();
+                  if (!rect) return;
+                  setHover({
+                    x: Math.min(Math.max(event.clientX - rect.left, 8), rect.width - 8),
+                    y: event.clientY - rect.top,
+                    country,
+                    value: value ?? null,
+                  });
+                }}
+                onClick={() => {
+                  if (country) onSelect(country);
+                }}
+              />
+            );
+          })}
+        </svg>
 
-      {hover ? (
-        <div className="map__tooltip" style={{ left: hover.x, top: hover.y }}>
-          <strong>{hover.country}</strong> · {hover.value === null ? "no value" : formatValue(hover.value)}
+        {hover ? (
+          <div
+            className="map__tooltip"
+            style={{ left: hover.x, top: hover.y }}
+            role="status"
+            aria-live="polite"
+          >
+            <strong>{hover.country}</strong>
+            <span>{hover.value === null ? "no value" : formatValue(hover.value)}</span>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="map__legend">
+        <div className="map__legend-head">
+          <span className="map__legend-title">{label}</span>
+          {scale ? (
+            <span className="map__legend-range">
+              {formatValue(scale.min)} → {formatValue(scale.max)}
+            </span>
+          ) : (
+            <span className="map__legend-range">no values</span>
+          )}
         </div>
-      ) : null}
-
-      <div className="map__legend" style={{ marginTop: 10 }}>
-        <span>
-          {indicator?.label ?? "Indicator"} · {year}
-        </span>
-        <span className="map__legend-bar" aria-hidden="true">
+        <div className="map__legend-bar" aria-hidden="true">
           {CLASS_COLORS.map((color, index) => (
             <span key={index} style={{ background: color }} />
           ))}
-        </span>
+        </div>
         {scale ? (
-          <span>
-            {formatValue(scale.min)} → {formatValue(scale.max)}
-          </span>
-        ) : (
-          <span>no values</span>
-        )}
-        <span className="map__note">
-          Darker means higher; {STEPS} equal-count classes. Click a country to select it.
-        </span>
+          <div className="map__legend-ticks" aria-hidden="true">
+            <span>{formatValue(scale.min)}</span>
+            <span>{formatValue(scale.median)}</span>
+            <span>{formatValue(scale.max)}</span>
+          </div>
+        ) : null}
+        <p className="map__note" id="map-note">
+          Darker means higher; {STEPS} equal-count classes, so each shade holds roughly the same number of countries.
+          Tap or click a country to load it above.
+        </p>
       </div>
-      <p className="map__note" style={{ marginTop: 6 }}>
-        {snapshot ? `${snapshot.rows.length} countries have a recorded value for ${year}` : "loading values"} ·{" "}
-        {notOnMap} of them are not drawn on this 110m basemap (small states and islands). Pick those from the country
-        search or the ranking list.
+
+      <p className="map__note map__note--foot">
+        {snapshot
+          ? `${snapshot.rows.length} countries have a recorded value for ${year} · ${notOnMap} of them are not drawn on this 110m basemap (small states and islands) and are reachable from the country search or the ranking list.`
+          : "Loading values for this year…"}
       </p>
     </div>
   );

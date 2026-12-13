@@ -1,19 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Meta } from "../types";
 
 function CountryCombobox({
   countries,
   value,
   onChange,
+  idPrefix,
+  autoFocus,
 }: {
   countries: string[];
   value: string;
   onChange: (country: string) => void;
+  idPrefix: string;
+  autoFocus?: boolean;
 }) {
   const [query, setQuery] = useState(value);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listId = `${idPrefix}-country-listbox`;
 
   useEffect(() => setQuery(value), [value]);
 
@@ -38,11 +43,14 @@ function CountryCombobox({
     <div className="combobox">
       <input
         className="combobox__input"
+        id={`${idPrefix}-country-input`}
         role="combobox"
         aria-expanded={open}
-        aria-controls="country-listbox"
+        aria-controls={listId}
         aria-autocomplete="list"
         aria-label="Country"
+        autoComplete="off"
+        autoFocus={autoFocus}
         value={query}
         placeholder="Search 219 countries"
         onChange={(event) => {
@@ -50,7 +58,7 @@ function CountryCombobox({
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+        onBlur={() => window.setTimeout(() => setOpen(false), 140)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -70,7 +78,7 @@ function CountryCombobox({
         }}
       />
       {open ? (
-        <ul className="combobox__list" id="country-listbox" role="listbox" ref={listRef}>
+        <ul className="combobox__list" id={listId} role="listbox" aria-label="Countries">
           {matches.length === 0 ? (
             <li className="combobox__empty">No country matches “{query}”</li>
           ) : (
@@ -79,7 +87,7 @@ function CountryCombobox({
                 key={country}
                 role="option"
                 aria-selected={country === value}
-                className={`combobox__option${index === active ? " combobox__option--active" : ""}`}
+                className={`combobox__option${index === active ? " is-active" : ""}`}
                 onMouseDown={(event) => {
                   event.preventDefault();
                   commit(country);
@@ -96,7 +104,7 @@ function CountryCombobox({
   );
 }
 
-export function FilterBar({
+function Fields({
   meta,
   country,
   onCountry,
@@ -106,6 +114,8 @@ export function FilterBar({
   end,
   onStart,
   onEnd,
+  idPrefix,
+  autoFocus,
 }: {
   meta: Meta;
   country: string;
@@ -116,9 +126,11 @@ export function FilterBar({
   end: number;
   onStart: (year: number) => void;
   onEnd: (year: number) => void;
+  idPrefix: string;
+  autoFocus?: boolean;
 }) {
   const groups = useMemo(() => {
-    const map = new Map<string, typeof meta.indicators>();
+    const map = new Map<string, Meta["indicators"]>();
     meta.indicators.forEach((indicator) => {
       const list = map.get(indicator.group) ?? [];
       list.push(indicator);
@@ -131,77 +143,173 @@ export function FilterBar({
   const atLimit = indicators.length >= 3;
 
   return (
-    <div className="controls">
-      <div className="controls__inner">
-        <div className="field">
-          <label className="field__label" htmlFor="country-search">
-            Country
-          </label>
-          <div id="country-search">
-            <CountryCombobox countries={meta.countries} value={country} onChange={onCountry} />
-          </div>
-        </div>
+    <div className="console__fields">
+      <div className="field field--country">
+        <label className="field__label" htmlFor={`${idPrefix}-country-input`}>
+          Country
+        </label>
+        <CountryCombobox
+          countries={meta.countries}
+          value={country}
+          onChange={onCountry}
+          idPrefix={idPrefix}
+          autoFocus={autoFocus}
+        />
+      </div>
 
-        <div className="field">
-          <span className="field__label">Indicators · up to 3</span>
-          <div className="chips" role="group" aria-label="Indicators">
-            {groups.map(([group, items]) => (
-              <span key={group} style={{ display: "contents" }}>
-                {items.map((indicator) => {
-                  const selected = indicators.includes(indicator.key);
-                  return (
-                    <button
-                      key={indicator.key}
-                      type="button"
-                      className="chip-toggle"
-                      aria-pressed={selected}
-                      disabled={!selected && atLimit}
-                      title={`${group} · ${indicator.observations.toLocaleString()} observations across ${indicator.countries} countries`}
-                      onClick={() => onToggleIndicator(indicator.key)}
-                    >
-                      <span className="chip-toggle__dot" aria-hidden="true" />
-                      {indicator.label}
-                    </button>
-                  );
-                })}
+      <div className="field field--indicators">
+        <span className="field__label">
+          Indicators <span className="field__hint">up to 3</span>
+        </span>
+        <div className="chips" role="group" aria-label="Indicators">
+          {groups.map(([group, items]) => (
+            <span key={group} className="chips__group">
+              <span className="chips__group-label" aria-hidden="true">
+                {group}
               </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="field">
-          <span className="field__label">Years</span>
-          <div className="range">
-            <select
-              className="select"
-              aria-label="Start year"
-              value={start}
-              onChange={(event) => onStart(Number(event.target.value))}
-            >
-              {years.map((year) => (
-                <option key={year} value={year} disabled={year >= end}>
-                  {year}
-                </option>
-              ))}
-            </select>
-            <span className="range__dash" aria-hidden="true">
-              –
+              {items.map((indicator) => {
+                const selected = indicators.includes(indicator.key);
+                return (
+                  <button
+                    key={indicator.key}
+                    type="button"
+                    className={`chip-toggle${selected ? " is-on" : ""}`}
+                    aria-pressed={selected}
+                    disabled={!selected && atLimit}
+                    title={`${group} · ${indicator.observations.toLocaleString("en-US")} observations across ${indicator.countries} countries`}
+                    onClick={() => onToggleIndicator(indicator.key)}
+                  >
+                    <span className="chip-toggle__dot" aria-hidden="true" />
+                    {indicator.label}
+                  </button>
+                );
+              })}
             </span>
-            <select
-              className="select"
-              aria-label="End year"
-              value={end}
-              onChange={(event) => onEnd(Number(event.target.value))}
-            >
-              {years.map((year) => (
-                <option key={year} value={year} disabled={year <= start}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </div>
+          ))}
         </div>
       </div>
+
+      <div className="field field--years">
+        <span className="field__label">Years</span>
+        <div className="range">
+          <label className="sr-only" htmlFor={`${idPrefix}-start-year`}>
+            Start year
+          </label>
+          <select
+            id={`${idPrefix}-start-year`}
+            className="select"
+            value={start}
+            onChange={(event) => onStart(Number(event.target.value))}
+          >
+            {years.map((year) => (
+              <option key={year} value={year} disabled={year >= end}>
+                {year}
+              </option>
+            ))}
+          </select>
+          <span className="range__dash" aria-hidden="true">
+            –
+          </span>
+          <label className="sr-only" htmlFor={`${idPrefix}-end-year`}>
+            End year
+          </label>
+          <select
+            id={`${idPrefix}-end-year`}
+            className="select"
+            value={end}
+            onChange={(event) => onEnd(Number(event.target.value))}
+          >
+            {years.map((year) => (
+              <option key={year} value={year} disabled={year <= start}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function FilterBar(props: {
+  meta: Meta;
+  country: string;
+  onCountry: (country: string) => void;
+  indicators: string[];
+  onToggleIndicator: (key: string) => void;
+  start: number;
+  end: number;
+  onStart: (year: number) => void;
+  onEnd: (year: number) => void;
+}) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSheetOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("is-locked");
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("is-locked");
+    };
+  }, [sheetOpen]);
+
+  const selected = props.meta.indicators.filter((indicator) => props.indicators.includes(indicator.key));
+  const summary = selected.map((indicator) => indicator.label).join(" · ");
+
+  return (
+    <div className="console">
+      <div className="console__inner">
+        <Fields {...props} idPrefix="inline" />
+
+        <button
+          type="button"
+          className="console__summary"
+          aria-expanded={sheetOpen}
+          aria-controls="filter-sheet"
+          onClick={() => setSheetOpen(true)}
+        >
+          <span className="console__summary-label">Selection</span>
+          <span className="console__summary-value">{props.country}</span>
+          <span className="console__summary-value console__summary-value--soft">{summary}</span>
+          <span className="console__summary-value console__summary-value--soft">
+            {props.start}–{props.end}
+          </span>
+          <span className="console__summary-cta">Edit</span>
+        </button>
+      </div>
+
+      {sheetOpen
+        ? createPortal(
+        <div className="sheet" id="filter-sheet" role="dialog" aria-modal="true" aria-label="Filters">
+          <div className="sheet__panel">
+            <div className="sheet__head">
+              <span className="sheet__title">Country, indicators and years</span>
+              <button ref={closeRef} type="button" className="icon-button" onClick={() => setSheetOpen(false)} aria-label="Close filters">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div className="sheet__body">
+              <Fields {...props} idPrefix="sheet" />
+            </div>
+            <div className="sheet__foot">
+              <button type="button" className="button button--primary" onClick={() => setSheetOpen(false)}>
+                Done
+              </button>
+            </div>
+          </div>
+          <button type="button" className="sheet__scrim" onClick={() => setSheetOpen(false)} aria-label="Close filters" />
+        </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

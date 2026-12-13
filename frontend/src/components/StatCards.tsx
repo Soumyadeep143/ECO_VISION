@@ -31,28 +31,35 @@ export function StatCards({
         const direction = stats ? (stats.delta > 0 ? "up" : stats.delta < 0 ? "down" : "flat") : "flat";
 
         return (
-          <article className="card" key={indicator.key}>
-            <div className="stat">
-              <span className="stat__label">
-                <span className={`chip-toggle__dot`} style={{ background: `var(--${tone})` }} aria-hidden="true" />
+          <article className={`stat-card stat-card--${tone}`} key={indicator.key}>
+            <header className="stat-card__head">
+              <span className="stat-card__label">
+                <span className="stat-card__dot" aria-hidden="true" />
                 {indicator.label}
               </span>
-              {stats ? (
-                <>
-                  <span className="stat__value">{formatValue(stats.last.value)}</span>
-                  <span className={`stat__delta stat__delta--${direction}`}>
-                    {direction === "up" ? "▲" : direction === "down" ? "▼" : "■"} {formatDelta(stats.delta)}
-                    {stats.pct !== null ? <span style={{ color: "var(--muted)" }}>({formatPercent(stats.pct)})</span> : null}
+              <span className="stat-card__group">{indicator.group}</span>
+            </header>
+
+            {stats ? (
+              <>
+                <p className="stat-card__value">{formatValue(stats.last.value)}</p>
+                <p className={`stat-card__delta stat-card__delta--${direction}`}>
+                  <span aria-hidden="true">{direction === "up" ? "▲" : direction === "down" ? "▼" : "■"}</span>
+                  <span className="sr-only">
+                    {direction === "up" ? "Increase" : direction === "down" ? "Decrease" : "No change"} of
                   </span>
-                  <Sparkline values={values} tone={tone as "moss" | "sky" | "clay"} />
-                  <span className="stat__foot">
-                    {stats.first.year} → {stats.last.year} · {stats.count} observations · {series?.continent ?? ""}
-                  </span>
-                </>
-              ) : (
-                <span className="state__body">No observations of this indicator for the selected country and years.</span>
-              )}
-            </div>
+                  {formatDelta(stats.delta)}
+                  {stats.pct !== null ? <span className="stat-card__pct">{formatPercent(stats.pct)}</span> : null}
+                  <span className="stat-card__delta-label">since {stats.first.year}</span>
+                </p>
+                <Sparkline values={values} tone={tone as "moss" | "sky" | "clay"} />
+                <p className="stat-card__foot">
+                  {stats.first.year} → {stats.last.year} · {stats.count} observations · {series?.continent ?? "—"}
+                </p>
+              </>
+            ) : (
+              <p className="state__body">No observations of this indicator for the selected country and years.</p>
+            )}
           </article>
         );
       })}

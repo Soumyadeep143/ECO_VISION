@@ -1,42 +1,115 @@
-/* Design tokens. Light is the default; [data-theme="dark"] flips the surface set. */
+/* EcoVision design tokens.
+   One system, two skins: a warm paper daylight surface and a deep forest night
+   surface. Every colour used by a component comes from here, so a theme change
+   never needs a component edit. */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-italic.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
+  color-scheme: light;
+
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  --bg: #f3f7f2;
-  --bg-tint: #e9f0e7;
+  /* Surfaces */
+  --bg: #f7f9f5;
+  --bg-deep: #eef3ec;
   --surface: #ffffff;
-  --surface-2: #f7faf6;
-  --surface-3: #eef4ed;
-  --ink: #0b1712;
-  --ink-soft: #33453c;
-  --muted: #5f736a;
-  --muted-2: #7d8f86;
-  --line: #dde7dc;
-  --line-strong: #c3d3c5;
+  --surface-2: #f4f8f3;
+  --surface-3: #eaf1e8;
+  --surface-invert: #08231a;
 
+  /* Text */
+  --ink: #0a1710;
+  --ink-soft: #24372d;
+  --muted: #4f6357;
+  --muted-2: #657a6d;
+  --on-invert: #eaf6ee;
+  --on-invert-soft: #a9d2b8;
+
+  /* Lines */
+  --line: #dee8dc;
+  --line-strong: #c1d2c3;
+
+  /* Brand + data colours */
+  --forest: #0f3d2e;
+  --forest-2: #14503c;
   --moss: #1c7a52;
-  --moss-ink: #10543a;
-  --moss-soft: #e3f1e9;
-  --sky: #2b6c8f;
-  --sky-soft: #e2eef5;
-  --clay: #a55f2c;
-  --clay-soft: #f6e9dd;
-  --amber: #96660f;
-  --amber-soft: #f8efd9;
-  --danger: #a33524;
-  --danger-soft: #fae7e3;
+  --moss-ink: #0d5539;
+  --moss-soft: #e2f1e8;
+  --sea: #17698a;
+  --sky: #17698a;
+  --sky-soft: #e0eef4;
+  --clay: #9a5227;
+  --clay-soft: #f6e8dc;
+  --amber: #8a5f0d;
+  --amber-soft: #f7eed7;
+  --danger: #9d2f1e;
+  --danger-soft: #fbe7e2;
+  --focus: #0f6b4a;
 
-  --map-empty: #e8eee7;
+  /* Map */
+  --map-empty: #e6eee5;
   --map-stroke: #ffffff;
+  --map-ocean: #edf4f6;
+  --map-grid: #d3e2e6;
+  --map-1: #eaf3ec;
+  --map-2: #c6e2d0;
+  --map-3: #93c6a8;
+  --map-4: #5a9f7d;
+  --map-5: #2a6f52;
 
-  --radius-lg: 20px;
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow-1: 0 1px 2px rgba(11, 23, 18, 0.04);
-  --shadow-2: 0 1px 2px rgba(11, 23, 18, 0.04), 0 18px 40px -28px rgba(11, 23, 18, 0.45);
+  /* Shape + depth */
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --shadow-1: 0 1px 2px rgba(10, 23, 16, 0.05);
+  --shadow-2: 0 1px 2px rgba(10, 23, 16, 0.04), 0 16px 36px -26px rgba(10, 23, 16, 0.5);
+  --shadow-3: 0 1px 2px rgba(10, 23, 16, 0.05), 0 34px 70px -40px rgba(10, 23, 16, 0.6);
+  --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
 
+  /* Spacing scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -44,39 +117,86 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
 
-  --max-width: 1240px;
-  --topbar-height: 64px;
+  /* Layout */
+  --shell: 1320px;
+  --gutter: 18px;
+  --topbar-h: 60px;
+  --controls-h: 0px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 36px;
+    --topbar-h: 68px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --gutter: 48px;
+  }
 }
 
 [data-theme="dark"] {
-  --bg: #08110d;
-  --bg-tint: #0c1712;
-  --surface: #0f1c16;
-  --surface-2: #122019;
-  --surface-3: #17281f;
-  --ink: #e9f1ea;
-  --ink-soft: #c6d6cc;
-  --muted: #91a79a;
-  --muted-2: #74897d;
-  --line: #1d2f25;
-  --line-strong: #2a4235;
+  color-scheme: dark;
 
-  --moss: #5ccf9b;
+  --bg: #06110c;
+  --bg-deep: #040d09;
+  --surface: #0c1a13;
+  --surface-2: #102019;
+  --surface-3: #16291f;
+  --surface-invert: #04120c;
+
+  --ink: #e9f1ea;
+  --ink-soft: #c9dacf;
+  --muted: #a2b7aa;
+  --muted-2: #8ba295;
+  --on-invert: #eaf6ee;
+  --on-invert-soft: #9fc7ae;
+
+  --line: #1d3126;
+  --line-strong: #2b4636;
+
+  --forest: #0a2a1f;
+  --forest-2: #0f3a2a;
+  --moss: #5fd3a0;
   --moss-ink: #8fe3bb;
-  --moss-soft: #12291f;
+  --moss-soft: #10291f;
+  --sea: #74b8dd;
   --sky: #74b8dd;
-  --sky-soft: #10222c;
+  --sky-soft: #0f2530;
   --clay: #e0a06a;
   --clay-soft: #2a1d12;
   --amber: #e0b256;
   --amber-soft: #2a2113;
   --danger: #ef8a76;
   --danger-soft: #2b1512;
+  --focus: #7fe3b6;
 
-  --map-empty: #14231c;
-  --map-stroke: #0f1c16;
+  --map-empty: #13241c;
+  --map-stroke: #0b1a14;
+  --map-ocean: #0a1a22;
+  --map-grid: #17323a;
+  --map-1: #12291f;
+  --map-2: #1c4634;
+  --map-3: #2a6b4d;
+  --map-4: #43936a;
+  --map-5: #6cc896;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 50px -30px rgba(0, 0, 0, 0.8);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 40px -30px rgba(0, 0, 0, 0.9);
+  --shadow-3: 0 1px 2px rgba(0, 0, 0, 0.5), 0 40px 80px -45px rgba(0, 0, 0, 0.95);
+  --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
 }

@@ -1,0 +1,23 @@
+{
+  "name": "ecovision",
+  "version": "1.0.0",
+  "description": "Environmental and economic trend dashboard for 219 countries, 1998–2018, with a holdout-backtested forecast workflow and live air-quality readings.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Soumyadeep143/ECO_VISION.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Soumyadeep143/ECO_VISION/issues"
+  },
+  "homepage": "https://github.com/Soumyadeep143/ECO_VISION#readme",
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}
