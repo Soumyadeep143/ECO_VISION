@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T20:19:15.203Z",
+  "startedAt": "2026-12-13T20:23:10.836Z",
   "viewports": [
     {
       "name": "1024x768",
@@ -192,7 +192,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-320x568.png",
-      "capturedAt": "2026-12-13T20:19:26.512Z"
+      "capturedAt": "2026-12-13T20:23:22.165Z"
     },
     {
       "name": "390x844",
@@ -216,7 +216,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png",
-      "capturedAt": "2026-12-13T20:19:37.608Z"
+      "capturedAt": "2026-12-13T20:23:33.265Z"
     },
     {
       "name": "768x1024",
@@ -240,7 +240,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-768x1024.png",
-      "capturedAt": "2026-12-13T20:19:47.081Z"
+      "capturedAt": "2026-12-13T20:23:42.792Z"
     },
     {
       "name": "1366x768",
@@ -264,7 +264,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
-      "capturedAt": "2026-12-13T20:19:54.975Z"
+      "capturedAt": "2026-12-13T20:23:50.870Z"
     },
     {
       "name": "1920x1080",
@@ -288,7 +288,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png",
-      "capturedAt": "2026-12-13T20:20:03.255Z"
+      "capturedAt": "2026-12-13T20:23:58.916Z"
     }
   ],
   "workflows": [
@@ -996,10 +996,106 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
   "failures": [],
   "workflowExternalFailures": [],
-  "finishedAt": "2026-12-13T20:20:15.454Z",
+  "finishedAt": "2026-12-13T20:24:10.032Z",
   "ok": true
 }

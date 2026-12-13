@@ -142,6 +142,15 @@ function Fields({
   const years = meta.years.all;
   const atLimit = indicators.length >= 3;
 
+  // The card stays short by showing the groups the reader is already using plus
+  // a control that expands the rest in place. Nothing is buried in a menu, and
+  // the common path - changing an indicator already on screen - stays one click.
+  const [showAllGroups, setShowAllGroups] = useState(false);
+  const visibleGroups = showAllGroups
+    ? groups
+    : groups.filter(([, items]) => items.some((indicator) => indicators.includes(indicator.key)));
+  const hiddenCount = meta.indicators.length - visibleGroups.reduce((total, [, items]) => total + items.length, 0);
+
   return (
     <div className="console__fields">
       <div className="field field--country">
@@ -162,7 +171,7 @@ function Fields({
           Indicators <span className="field__hint">up to 3</span>
         </span>
         <div className="chips" role="group" aria-label="Indicators">
-          {groups.map(([group, items]) => (
+          {visibleGroups.map(([group, items]) => (
             <span key={group} className="chips__group">
               <span className="chips__group-label" aria-hidden="true">
                 {group}
@@ -186,6 +195,16 @@ function Fields({
               })}
             </span>
           ))}
+          {hiddenCount > 0 || showAllGroups ? (
+            <button
+              type="button"
+              className="chip-toggle chip-toggle--more"
+              aria-expanded={showAllGroups}
+              onClick={() => setShowAllGroups((current) => !current)}
+            >
+              {showAllGroups ? "Fewer indicators" : `More indicators (${hiddenCount})`}
+            </button>
+          ) : null}
         </div>
       </div>
 

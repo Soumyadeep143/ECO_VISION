@@ -938,6 +938,17 @@ select {
     color 130ms var(--ease-out);
 }
 
+.chip-toggle--more {
+  border-style: dashed;
+  color: var(--muted);
+  background: transparent;
+}
+
+.chip-toggle--more:hover {
+  color: var(--ink);
+  border-color: var(--moss);
+}
+
 .chip-toggle:hover:not(:disabled) {
   border-color: var(--moss);
   color: var(--ink);
@@ -2367,21 +2378,24 @@ input[type="range"] {
   align-items: center;
 }
 
+/* The card used to reserve 241/223px for a three-row block of indicator chips.
+   With the chip list collapsed to the groups in use, the real content is about
+   105px, so the old reservation was itself the dead space. */
 @media (min-width: 900px) {
   .console {
-    min-height: 241px;
+    min-height: 110px;
   }
 }
 
 @media (min-width: 1200px) {
   .console {
-    min-height: 223px;
+    min-height: 110px;
   }
 }
 
 @media (min-width: 1600px) {
   .console {
-    min-height: 223px;
+    min-height: 110px;
   }
 }
 
