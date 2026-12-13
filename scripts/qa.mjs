@@ -15,6 +15,7 @@ import path from "node:path";
 const BASE = process.argv[2] ?? process.env.QA_URL ?? "http://127.0.0.1:4173";
 const OUT = path.resolve("docs/qa");
 const ALL_VIEWPORTS = [
+  { name: "320x568", width: 320, height: 568, mobile: true },
   { name: "360x800", width: 360, height: 800, mobile: true },
   { name: "390x844", width: 390, height: 844, mobile: true },
   { name: "430x932", width: 430, height: 932, mobile: true },
