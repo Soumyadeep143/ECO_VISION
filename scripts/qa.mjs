@@ -92,6 +92,34 @@ for (const viewport of VIEWPORTS) {
   } catch (error) {
     fail(`${viewport.name}: page did not become ready (${error.message.split("\n")[0]})`);
   }
+  // Content must be painted before anyone scrolls. An entrance animation that
+  // hides a section until an observer fires passes every other check and still
+  // shows a blank page in a screenshot, in print, or on a fast scroll.
+  const hiddenBeforeScroll = await page.evaluate(() => {
+    const hidden = [];
+    // The section itself can be opaque while everything inside it is not, so
+    // both are measured: the landmark, and each animated wrapper.
+    document.querySelectorAll("section, footer").forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      const style = getComputedStyle(section);
+      if (rect.height > 100 && (Number(style.opacity) === 0 || style.visibility === "hidden")) {
+        hidden.push(section.id || section.className.split(" ")[0]);
+      }
+    });
+    document.querySelectorAll(".reveal").forEach((node) => {
+      if (Number(getComputedStyle(node).opacity) === 0) {
+        const owner = node.closest("section, footer");
+        hidden.push(`reveal-in-${owner?.id || owner?.className.split(" ")[0] || "page"}`);
+      }
+    });
+    return [...new Set(hidden)];
+  });
+  if (hiddenBeforeScroll.length) {
+    fail(
+      `${viewport.name}: ${hiddenBeforeScroll.length} section(s) invisible before scrolling (${hiddenBeforeScroll.join(", ")})`,
+    );
+  }
+
   await scrollThrough(page);
 
   const metrics = await page.evaluate(() => {
@@ -142,7 +170,7 @@ for (const viewport of VIEWPORTS) {
 
   const shot = path.join(OUT, `ecovision-${viewport.name}.png`);
   await page.screenshot({ path: shot, fullPage: true });
-  report.viewports.push({ ...viewport, ...metrics, consoleErrors, screenshot: shot });
+  report.viewports.push({ ...viewport, ...metrics, hiddenBeforeScroll, consoleErrors, screenshot: shot });
   await context.close();
 }
 
@@ -291,7 +319,7 @@ fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2))
 console.log("\n---- summary ----");
 for (const entry of report.viewports) {
   console.log(
-    `${entry.name.padEnd(10)} overflow=${String(entry.horizontalOverflow).padStart(3)}px  cards=${entry.cardCount}  map=${entry.mapRendered}  images=${entry.imageCount}  hidden=${entry.hiddenSections?.length ?? 0}`,
+    `${entry.name.padEnd(10)} overflow=${String(entry.horizontalOverflow).padStart(3)}px  cards=${entry.cardCount}  map=${entry.mapRendered}  images=${entry.imageCount}  hidden=${entry.hiddenSections?.length ?? 0} preScrollHidden=${entry.hiddenBeforeScroll?.length ?? 0}`,
   );
 }
 console.log(`failures: ${report.failures.length}`);
