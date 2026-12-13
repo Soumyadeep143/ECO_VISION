@@ -695,6 +695,13 @@ select {
     0 30px 60px -30px rgba(0, 0, 0, 0.9);
 }
 
+@keyframes stat-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @keyframes orbit {
   to {
     transform: rotate(360deg);
@@ -737,6 +744,7 @@ select {
 
 .hero__stat dd {
   font-family: var(--font-serif);
+  animation: stat-in 420ms var(--ease-out) both;
   font-size: clamp(24px, 4.4vw, 34px);
   line-height: 1.1;
   color: var(--on-invert);

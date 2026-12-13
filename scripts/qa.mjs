@@ -151,6 +151,37 @@ if (!SKIP_WORKFLOW) {
     }
   };
 
+  await step("hero counters match the API at rest", async () => {
+    const api = process.env.QA_API ?? "https://ecovision-api-kur0.onrender.com";
+    const meta = await (await fetch(`${api}/api/meta`)).json();
+    const expected = {
+      Observations: meta.dataset.rows,
+      Countries: meta.dataset.country_count,
+      Indicators: meta.indicators.length,
+      "Years covered": meta.years.max - meta.years.min + 1,
+    };
+    const read = async () =>
+      page.evaluate(() =>
+        Object.fromEntries(
+          [...document.querySelectorAll(".hero__stat")].map((node) => [
+            node.querySelector("dt")?.textContent?.trim() ?? "",
+            Number((node.querySelector("dd")?.textContent ?? "").replace(/[^0-9.-]/g, "")),
+          ]),
+        ),
+      );
+    const immediate = await read();
+    for (const [label, value] of Object.entries(expected)) {
+      if (immediate[label] !== value) {
+        throw new Error(`${label} reads ${immediate[label]} right after load, API says ${value}`);
+      }
+    }
+    await page.waitForTimeout(1200);
+    const settled = await read();
+    for (const [label, value] of Object.entries(expected)) {
+      if (settled[label] !== value) throw new Error(`${label} settles at ${settled[label]}, API says ${value}`);
+    }
+  });
+
   await step("search a country and load it", async () => {
     const input = page.locator(".console__fields .combobox__input");
     await input.click();

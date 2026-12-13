@@ -4,6 +4,8 @@ import { useCountUp } from "../lib/useCountUp";
 const PICKS = ["India", "China", "Brazil", "United States", "Germany", "Nigeria", "Indonesia", "Kenya"];
 
 function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
+  // The rendered digits are the real value at every moment; only a genuine
+  // change between two known values animates.
   const shown = useCountUp(value);
   return (
     <>
