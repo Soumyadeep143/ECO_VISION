@@ -83,6 +83,26 @@ blocking (serious/critical) violations: 0
 
 This is the full rule set rather than the subset Lighthouse runs. It does not replace a screen-reader walkthrough, which has not been done.
 
+## 7. Keyboard and reduced motion
+
+```
+$ node scripts/kbd.mjs http://127.0.0.1:4173
+== reduced motion: 20 reveal elements
+  ok   no reveal element is hidden (hidden: 0)
+  ok   reveal transitions are off (durations: 1e-06s)
+== keyboard: first 14 stops
+   a:Skip to content -> a:EcoVision -> a:Overview -> a:Trends -> a:Geography -> a:Model -> a:Reading -> a:Method -> a:Source repository -> button:Switch to dark theme -> a:Open the world map -> a:How the numbers are made -> button:India -> button:China
+  ok   the skip link is the first stop
+  ok   the brand link is reachable
+  ok   the country control is reachable
+  ok   the tab order reaches 14 distinct stops
+  ok   the focused control shows a visible outline (solid 2px)
+== dialog (390x844)
+  ok   Enter on the menu button opens the section drawer
+  ok   Escape closes it
+failures: 0
+```
+
 ## What this does not prove
 
 - Nothing here is measured against the live URL: the frontend deploy is blocked.
