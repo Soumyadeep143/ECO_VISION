@@ -419,6 +419,33 @@ if (!SKIP_WORKFLOW) {
     );
   });
 
+  await step("a shared link reopens the same selection", async () => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    const shared =
+      "/?country=Kenya&indicator=life_expectancy&indicator=hdi_index&start=2005&end=2015&compare=Kenya,Brazil&compare_indicator=life_expectancy";
+    await page.goto(new URL(shared, BASE).toString(), { waitUntil: "domcontentloaded" });
+    await settle(page);
+    await page.waitForFunction(() => document.querySelector("#overview-heading")?.textContent?.includes("Kenya"), {
+      timeout: 30000,
+    });
+    const heading = await page.locator("#overview-heading").textContent();
+    if (!/2005/.test(heading ?? "") || !/2015/.test(heading ?? "")) {
+      throw new Error(`the link's year range was not applied: "${heading}"`);
+    }
+    const cards = await page.locator(".stat-card").count();
+    if (cards < 2) throw new Error(`the link's two indicators produced ${cards} cards`);
+    const chips = await page.locator("#compare .compare__chip").allTextContents();
+    if (!chips.some((text) => text.includes("Kenya")) || !chips.some((text) => text.includes("Brazil"))) {
+      throw new Error(`the link's comparison was not applied: ${JSON.stringify(chips)}`);
+    }
+    await page.locator(".console__fields .chip-toggle").first().click();
+    await page.waitForTimeout(800);
+    const after = new URL(page.url());
+    if (!after.searchParams.getAll("indicator").length) throw new Error("the address bar lost the indicators");
+    if (after.searchParams.get("country") !== "Kenya") throw new Error(`the address bar lost the country: ${page.url()}`);
+    await page.setViewportSize({ width: 390, height: 844 });
+  });
+
   await step("open the section drawer", async () => {
     await page.locator(".nav__toggle").click();
     await page.waitForSelector(".drawer__panel", { timeout: 10000 });

@@ -33,3 +33,13 @@ Result: **12/12 pass**, `failures: 0`.
 
 - Measurements are from a local preview of the committed build, not the live URL, because the deployment is blocked. Re-run against the live URL once it deploys.
 - The harness measures layout, visibility, console and rendering. It does not measure touch-target size or gesture behaviour; those were checked by hand at 320 and 390.
+
+## Capture artifacts to know about
+
+An element-scoped screenshot (`locator.screenshot()`) of a section taller than the
+viewport makes Chromium paint `position: fixed` and `position: sticky` elements at
+their document offset inside the captured region. Two things that are correct on
+the page then look broken in the image: the off-screen skip link appears over the
+section heading, and the sticky filter console appears over the section's first
+row. It cost a false defect report once. Use a viewport screenshot for evidence
+about what a reader sees, and reserve element captures for layout inside the box.

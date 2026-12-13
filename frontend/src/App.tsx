@@ -16,6 +16,7 @@ import { Footer } from "./components/Footer";
 import { Reveal } from "./components/Reveal";
 import { LazyMount } from "./components/LazyMount";
 import { ColdStartNotice } from "./components/ColdStartNotice";
+import { buildUrlState, readUrlState } from "./lib/urlState";
 import { ChartSkeleton, EmptyState, ErrorState, StatSkeleton } from "./components/StateViews";
 
 // Heavy chart and map libraries load on demand, so the first paint is HTML,
@@ -85,9 +86,12 @@ export default function App() {
   const [metaState, setMetaState] = useState<LoadState>("loading");
   const [metaError, setMetaError] = useState<string | null>(null);
 
-  const [country, setCountry] = useState("India");
-  const [indicators, setIndicators] = useState<string[]>(["co2_pcap_cons"]);
-  const [range, setRange] = useState({ start: 1998, end: 2018 });
+  // A link carries the selection, so a shared view opens on what was shared.
+  const initialUrl = useMemo(() => readUrlState(window.location.search), []);
+
+  const [country, setCountry] = useState(initialUrl.country ?? "India");
+  const [indicators, setIndicators] = useState<string[]>(initialUrl.indicators ?? ["co2_pcap_cons"]);
+  const [range, setRange] = useState({ start: initialUrl.start ?? 1998, end: initialUrl.end ?? 2018 });
 
   const [series, setSeries] = useState<SeriesResponse | null>(null);
   const [seriesState, setSeriesState] = useState<LoadState>("idle");
@@ -99,8 +103,8 @@ export default function App() {
   const [snapshotState, setSnapshotState] = useState<LoadState>("idle");
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
 
-  const [compareCountries, setCompareCountries] = useState<string[]>(["India", "China"]);
-  const [compareIndicator, setCompareIndicator] = useState<string>("co2_pcap_cons");
+  const [compareCountries, setCompareCountries] = useState<string[]>(initialUrl.compare ?? ["India", "China"]);
+  const [compareIndicator, setCompareIndicator] = useState<string>(initialUrl.compareIndicator ?? "co2_pcap_cons");
 
   const [continent, setContinent] = useState<string | null>(null);
   const [order, setOrder] = useState<"desc" | "asc">("desc");
@@ -115,18 +119,49 @@ export default function App() {
       const payload = await getMeta();
       setMeta(payload);
       setMetaState("ready");
-      setRange({ start: payload.years.min, end: payload.years.max });
+      setRange(() => {
+        const start = Math.max(payload.years.min, Math.min(initialUrl.start ?? payload.years.min, payload.years.max));
+        const end = Math.max(payload.years.min, Math.min(initialUrl.end ?? payload.years.max, payload.years.max));
+        return start < end ? { start, end } : { start: payload.years.min, end: payload.years.max };
+      });
       setMapYear(payload.years.max);
       setCountry((current) => (payload.countries.includes(current) ? current : payload.countries[0] ?? current));
+      setIndicators((current) => {
+        const known = current.filter((key) => payload.indicators.some((entry) => entry.key === key));
+        return known.length ? known.slice(0, 3) : [payload.indicators[0].key];
+      });
+      setCompareCountries((current) => {
+        const known = current.filter((name) => payload.countries.includes(name));
+        return known.length >= 2 ? known.slice(0, 4) : payload.countries.slice(0, 2);
+      });
+      setCompareIndicator((current) =>
+        payload.indicators.some((entry) => entry.key === current) ? current : payload.indicators[0].key,
+      );
     } catch (caught) {
       setMetaError(caught instanceof ApiError ? caught.message : "The dashboard could not load its dataset index.");
       setMetaState("error");
     }
-  }, []);
+  }, [initialUrl]);
 
   useEffect(() => {
     void loadMeta();
   }, [loadMeta]);
+
+  // Keep the address bar on the current selection without adding history entries.
+  useEffect(() => {
+    if (metaState !== "ready") return;
+    const search = buildUrlState({
+      country,
+      indicators,
+      start: range.start,
+      end: range.end,
+      compare: compareCountries,
+      compareIndicator,
+    });
+    const next = `${window.location.pathname}${search}${window.location.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [metaState, country, indicators, range.start, range.end, compareCountries, compareIndicator]);
 
   const indicatorSignature = indicators.join(",");
 
