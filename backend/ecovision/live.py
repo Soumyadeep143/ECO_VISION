@@ -58,14 +58,21 @@ def _cache_set(key: str, value: Any) -> None:
 
 
 def _get(url: str, params: dict[str, Any]) -> dict[str, Any]:
+    host = url.split("/")[2]
     try:
         response = requests.get(url, params=params, timeout=config.LIVE_HTTP_TIMEOUT)
-        response.raise_for_status()
+    except requests.RequestException as exc:  # DNS, connect, timeout
+        raise LiveDataError(f"Could not reach {host}: {exc.__class__.__name__}") from exc
+    status = getattr(response, "status_code", 200)
+    if status >= 400:
+        # The status is the diagnosis: 429 means throttled, 403 means refused,
+        # 400 means our parameters are wrong. Say which, do not flatten it.
+        detail = str(getattr(response, "text", "") or "").strip().replace("\n", " ")[:160]
+        raise LiveDataError(f"{host} returned HTTP {status}" + (f": {detail}" if detail else ""))
+    try:
         return response.json()
-    except requests.RequestException as exc:  # network, timeout, HTTP error
-        raise LiveDataError(f"Upstream request to {url.split('/')[2]} failed: {exc.__class__.__name__}") from exc
     except ValueError as exc:
-        raise LiveDataError("Upstream returned a response that was not JSON") from exc
+        raise LiveDataError(f"{host} returned a response that was not JSON") from exc
 
 
 def geocode_country(country: str) -> dict[str, Any]:

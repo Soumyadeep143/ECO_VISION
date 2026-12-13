@@ -187,7 +187,7 @@ select {
 }
 
 .button--quiet {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 13.5px;
   background: var(--surface-2);
@@ -223,8 +223,8 @@ select {
 }
 
 .icon-button--wide {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 }
 
 /* ----------------------------------------------------------------- topbar */
@@ -259,6 +259,7 @@ select {
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   text-decoration: none;
   color: var(--ink);
@@ -308,7 +309,7 @@ select {
 .nav__link {
   display: inline-flex;
   align-items: center;
-  height: 34px;
+  height: 44px;
   padding: 0 11px;
   border-radius: 999px;
   font-size: 14px;
@@ -374,8 +375,8 @@ select {
   }
 
   .icon-button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -815,7 +816,7 @@ select {
   position: sticky;
   /* Matches the real console height at each width, so the loading placeholder
      and the live controls occupy the same box and nothing below them moves. */
-  min-height: 76px;
+  min-height: 87px;
   top: var(--topbar-h);
   z-index: 30;
   margin-top: clamp(16px, 3vw, 26px);
@@ -923,7 +924,7 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -1000,6 +1001,9 @@ select {
 }
 
 .combobox__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   padding: 9px 10px;
   border-radius: 7px;
   font-size: 14.5px;
@@ -1033,7 +1037,7 @@ select {
 }
 
 .select {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong);
@@ -1051,7 +1055,8 @@ select {
 
 input[type="range"] {
   width: 100%;
-  height: 34px;
+  min-height: 44px;
+  height: 44px;
   accent-color: var(--moss);
   cursor: pointer;
 }
@@ -1324,7 +1329,7 @@ input[type="range"] {
 }
 
 .seg__button {
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 13px;
   border: 0;
   border-radius: 999px;
@@ -1683,7 +1688,7 @@ input[type="range"] {
   grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-xs);
   border: 1px solid transparent;

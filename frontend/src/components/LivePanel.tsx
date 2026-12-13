@@ -42,10 +42,19 @@ export function LivePanel({ country }: { country: string }) {
     <div className="live">
       <div className="live__head">
         <div>
-          <span className="badge badge--live">
-            <span className="badge__pulse" aria-hidden="true" />
-            Live
-          </span>
+          {state === "ready" ? (
+            <span className="badge badge--live">
+              <span className="badge__pulse" aria-hidden="true" />
+              Live
+            </span>
+          ) : state === "error" ? (
+            <span className="badge badge--quiet">Upstream unavailable</span>
+          ) : (
+            <span className="badge badge--quiet">
+              <span className="spinner" aria-hidden="true" />
+              Connecting
+            </span>
+          )}
           <p className="card__meta" style={{ marginTop: 6 }}>
             Model grid point {data?.location.latitude?.toFixed(2)}, {data?.location.longitude?.toFixed(2)} · country
             centroid of {data?.location.name ?? country}
