@@ -88,6 +88,9 @@ def _register_frontend(app: Flask) -> None:
 
     @app.get("/<path:path>")
     def frontend_asset(path: str):  # pragma: no cover
+        if path.startswith("api/"):
+            # Never let the SPA fallback swallow an unknown API path.
+            return jsonify({"error": "Not found", "status": 404}), 404
         candidate = dist / path
         if candidate.is_file():
             return send_from_directory(dist, path)
