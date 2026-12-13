@@ -85,6 +85,35 @@ blocking (serious/critical) violations: 0
 
 This is the full rule set rather than the subset Lighthouse runs. It does not replace a screen-reader walkthrough, which has not been done.
 
+## 6b. Accessibility-tree walkthrough (structural, no screen reader)
+
+```
+$ node scripts/atree.mjs http://127.0.0.1:4173
+== 390x844: 3 landmarks, 17 headings, 51 named controls, 6 images, 2 live regions
+== 1366x900: 4 landmarks, 17 headings, 73 named controls, 6 images, 2 live regions
+
+no failures; report at docs/qa/atree.json
+```
+
+This reads the tree Chromium exposes to assistive technology and checks what the
+axe rule set cannot: landmark structure (banner, one main, contentinfo, nav), that
+the banner comes first, that every heading has a name and no level skips, that
+every control has an accessible name, that no image is exposed unnamed, that the
+section reading order matches the visual order, and which live regions exist to
+announce a state change. Both viewports pass.
+
+It found two real defects, now fixed:
+
+- The footer was rendered inside `<main>`, so it was not a contentinfo landmark at
+  all and main contained content that is not main content. Moved outside `main`.
+- The comparison chart's legend used the chart library's swatches, which reach the
+  tree as two unnamed images. Replaced with a text legend: a colour dot marked
+  `aria-hidden` plus the country name.
+
+It is not a screen-reader session. There is no screen reader, audio or display
+session on this host, so nothing here was heard by a person. The roadmap row says
+"structural walkthrough, no screen reader" for that reason.
+
 ## 7. Keyboard and reduced motion
 
 ```

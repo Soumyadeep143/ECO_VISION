@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -254,7 +253,6 @@ export function ComparePanel({
                     );
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 11, color: "var(--muted)" }} iconType="plainline" />
                 {data.countries.map((entry, index) => (
                   <Line
                     key={entry.country}
@@ -272,6 +270,22 @@ export function ComparePanel({
               </LineChart>
             </ResponsiveContainer>
           </div>
+
+          {/* Text legend rather than the chart library's swatches: those render
+              as unnamed images to a screen reader, and a colour dot plus a
+              country name says the same thing in words. */}
+          <p className="compare__legend">
+            {data.countries.map((entry, index) => (
+              <span className="compare__legend-item" key={entry.country}>
+                <span
+                  className="compare__legend-dot"
+                  style={{ background: COLORS[index % COLORS.length] }}
+                  aria-hidden="true"
+                />
+                {entry.country}
+              </span>
+            ))}
+          </p>
 
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Comparison summary">
             <table className="table table--stack">

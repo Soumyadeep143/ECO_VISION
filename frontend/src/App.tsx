@@ -601,10 +601,10 @@ export default function App() {
               </Reveal>
             </section>
 
-            <Footer meta={meta} />
           </>
         ) : null}
       </main>
+      {meta ? <Footer meta={meta} /> : null}
     </div>
   );
 }
