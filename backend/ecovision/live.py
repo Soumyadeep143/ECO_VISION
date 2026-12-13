@@ -6,6 +6,7 @@ always reports where they came from and when they were measured.
 """
 from __future__ import annotations
 
+import json
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -65,10 +66,18 @@ def _get(url: str, params: dict[str, Any]) -> dict[str, Any]:
         raise LiveDataError(f"Could not reach {host}: {exc.__class__.__name__}") from exc
     status = getattr(response, "status_code", 200)
     if status >= 400:
-        # The status is the diagnosis: 429 means throttled, 403 means refused,
-        # 400 means our parameters are wrong. Say which, do not flatten it.
-        detail = str(getattr(response, "text", "") or "").strip().replace("\n", " ")[:160]
-        raise LiveDataError(f"{host} returned HTTP {status}" + (f": {detail}" if detail else ""))
+        # The status is the diagnosis: 429 means throttled, 403 refused, 400 our
+        # parameters are wrong. Say which, and quote the provider's own reason
+        # rather than a generic class name.
+        raw = str(getattr(response, "text", "") or "").strip()
+        reason = ""
+        try:
+            parsed = json.loads(raw)
+            reason = str(parsed.get("reason") or parsed.get("error") or "").strip()
+        except ValueError:
+            reason = raw.replace("\n", " ")[:160]
+        detail = f" ({reason})" if reason else ""
+        raise LiveDataError(f"{host} returned HTTP {status}{detail}")
     try:
         return response.json()
     except ValueError as exc:

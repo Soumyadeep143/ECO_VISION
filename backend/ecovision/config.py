@@ -13,7 +13,9 @@ DATASET_PATH = Path(os.getenv("DATASET_PATH") or (BACKEND_DIR / "datasets" / "gd
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
-LIVE_CACHE_TTL_SECONDS = int(os.getenv("LIVE_CACHE_TTL_SECONDS", "900"))
+# The upstream air-quality model refreshes hourly, so caching for an hour costs
+# nothing in accuracy and quarters the calls made against a free daily quota.
+LIVE_CACHE_TTL_SECONDS = int(os.getenv("LIVE_CACHE_TTL_SECONDS", "3600"))
 LIVE_HTTP_TIMEOUT = float(os.getenv("LIVE_HTTP_TIMEOUT", "8"))
 
 def allowed_origins() -> list[str]:
