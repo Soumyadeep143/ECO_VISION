@@ -282,3 +282,70 @@ def test_compare_csv_matches_the_interface_data(client):
     api = client.get("/api/compare?indicator=co2_pcap_cons&country=India&country=Brazil&start=2015&end=2018").get_json()
     india = next(row for row in api["countries"] if row["country"] == "India")
     assert lines[1].split(",")[1] == str(india["values"][0])
+
+
+def test_rate_limit_headers_are_exposed(client):
+    response = client.get("/api/health")
+    assert response.headers["X-RateLimit-Limit"] == str(config.RATE_LIMIT_PER_MINUTE)
+    assert int(response.headers["X-RateLimit-Remaining"]) < config.RATE_LIMIT_PER_MINUTE
+
+
+def test_rate_limit_refuses_past_the_read_allowance(app):
+    app.extensions["ratelimit"].reset()
+    client = app.test_client()
+    statuses = [client.get("/api/health", environ_base={"REMOTE_ADDR": "10.0.0.9"}).status_code for _ in range(config.RATE_LIMIT_PER_MINUTE)]
+    assert set(statuses) == {200}
+    refused = client.get("/api/health", environ_base={"REMOTE_ADDR": "10.0.0.9"})
+    assert refused.status_code == 429
+    assert refused.headers["Retry-After"].isdigit()
+    body = refused.get_json()
+    assert body["status"] == 429 and body["limit"] == config.RATE_LIMIT_PER_MINUTE
+    app.extensions["ratelimit"].reset()
+
+
+def test_rate_limit_counts_each_client_separately(app):
+    app.extensions["ratelimit"].reset()
+    client = app.test_client()
+    for _ in range(config.RATE_LIMIT_PER_MINUTE):
+        client.get("/api/health", environ_base={"REMOTE_ADDR": "10.0.0.10"})
+    assert client.get("/api/health", environ_base={"REMOTE_ADDR": "10.0.0.10"}).status_code == 429
+    assert client.get("/api/health", environ_base={"REMOTE_ADDR": "10.0.0.11"}).status_code == 200
+    app.extensions["ratelimit"].reset()
+
+
+def test_rate_limit_ignores_cors_preflight_and_static_paths(app):
+    app.extensions["ratelimit"].reset()
+    client = app.test_client()
+    for _ in range(config.RATE_LIMIT_PER_MINUTE + 5):
+        assert client.options("/api/health").status_code in (200, 204, 405)
+    assert client.get("/api/health", environ_base={"REMOTE_ADDR": "10.0.0.12"}).status_code == 200
+    app.extensions["ratelimit"].reset()
+
+
+def test_rate_limit_uses_the_forwarded_client_address(app):
+    app.extensions["ratelimit"].reset()
+    client = app.test_client()
+    headers = {"X-Forwarded-For": "203.0.113.7, 10.0.0.1"}
+    for _ in range(config.RATE_LIMIT_PER_MINUTE):
+        client.get("/api/health", headers=headers)
+    assert client.get("/api/health", headers=headers).status_code == 429
+    # a different forwarded client behind the same proxy is unaffected
+    assert client.get("/api/health", headers={"X-Forwarded-For": "203.0.113.8"}).status_code == 200
+    app.extensions["ratelimit"].reset()
+
+
+def test_write_limit_is_tighter_than_the_read_limit(client):
+    from ecovision import ratelimit
+
+    limiter = client.application.extensions["ratelimit"]
+    assert limiter.write_per_minute < limiter.per_minute
+    result = limiter.hit("10.0.0.13", is_write=True)
+    assert result["limit"] == config.RATE_LIMIT_WRITE_PER_MINUTE
+    assert isinstance(ratelimit.WINDOW_SECONDS, float)
+
+
+def test_meta_publishes_the_rate_limit(client):
+    body = client.get("/api/meta").get_json()
+    assert body["rate_limit"]["per_minute"] == config.RATE_LIMIT_PER_MINUTE
+    assert body["rate_limit"]["write_per_minute"] == config.RATE_LIMIT_WRITE_PER_MINUTE
+    assert "reset when the service deploys" in body["rate_limit"]["note"]

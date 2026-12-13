@@ -22,6 +22,12 @@ def client(app):
 
 
 @pytest.fixture(autouse=True)
+def _reset_ratelimit(app):
+    app.extensions["ratelimit"].reset()
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _clear_live_cache():
     from ecovision import live
 

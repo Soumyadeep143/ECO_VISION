@@ -38,6 +38,12 @@ export interface Meta {
   model_requirements?: { min_observations: number; max_horizon: number; note: string };
   ai: { configured: boolean; model: string | null; note: string | null };
   live: { provider: string; dataset: string; url: string; note: string; endpoint: string };
+  rate_limit?: {
+    per_minute: number;
+    write_per_minute: number;
+    scope: string;
+    note: string;
+  };
   api_version: string;
 }
 

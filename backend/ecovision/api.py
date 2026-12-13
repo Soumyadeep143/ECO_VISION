@@ -108,6 +108,16 @@ def meta():
         "note": live.SOURCE["note"],
         "endpoint": "/api/live/air-quality",
     }
+    payload["rate_limit"] = {
+        "per_minute": config.RATE_LIMIT_PER_MINUTE,
+        "write_per_minute": config.RATE_LIMIT_WRITE_PER_MINUTE,
+        "scope": "per client address, per API instance",
+        "note": (
+            "Counters live in the API process: they reset when the service deploys and are not "
+            "shared between instances, so this is a real limit for one instance rather than a "
+            "global quota. Refused requests get HTTP 429 with Retry-After."
+        ),
+    }
     payload["api_version"] = config.APP_VERSION
     return jsonify(payload)
 

@@ -10,6 +10,11 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BACKEND_DIR.parent
 DATASET_PATH = Path(os.getenv("DATASET_PATH") or (BACKEND_DIR / "datasets" / "gdpdataset_cleaned.csv"))
 
+# Requests allowed per client per minute. 0 disables the limiter. The write
+# limit is deliberately tighter: the model endpoints are the expensive ones.
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "240"))
+RATE_LIMIT_WRITE_PER_MINUTE = int(os.getenv("RATE_LIMIT_WRITE_PER_MINUTE", "30"))
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 

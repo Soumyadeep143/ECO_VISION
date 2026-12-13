@@ -22,6 +22,10 @@ def create_app() -> Flask:
     app.json.sort_keys = False
 
     app.register_blueprint(api_bp)
+
+    from .ratelimit import install as install_ratelimit
+
+    install_ratelimit(app)
     _register_frontend(app)
 
     dataset = get_dataset()

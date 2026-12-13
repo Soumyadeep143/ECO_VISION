@@ -65,6 +65,14 @@ export function Method({ meta }: { meta: Meta }) {
               : "No language model is configured on this deployment, so no AI narrative is produced or faked."}
           </li>
           <li>Photographs and satellite frames illustrate the systems being measured. They are never used as data.</li>
+          {meta.rate_limit ? (
+            <li>
+              The public API allows {meta.rate_limit.per_minute} requests per minute per client, and{" "}
+              {meta.rate_limit.write_per_minute} for model requests; past that it answers 429 with Retry-After. The
+              counters live in one API process, so they reset on deploy and are not shared between instances. This is a
+              real limit for one instance, not a global quota.
+            </li>
+          ) : null}
         </ul>
       </article>
     </div>
