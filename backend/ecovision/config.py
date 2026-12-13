@@ -4,6 +4,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+APP_VERSION = "2.0.1"
+
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BACKEND_DIR.parent
 DATASET_PATH = Path(os.getenv("DATASET_PATH") or (BACKEND_DIR / "datasets" / "gdpdataset_cleaned.csv"))

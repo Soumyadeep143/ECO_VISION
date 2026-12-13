@@ -9,6 +9,7 @@ def test_health(client):
     assert body["dataset"]["rows"] == 4599
     assert body["dataset"]["countries"] == 219
     assert body["dataset"]["years"] == {"min": 1998, "max": 2018}
+    assert body["version"] == "2.0.1"
 
 
 def test_meta_contract(client):

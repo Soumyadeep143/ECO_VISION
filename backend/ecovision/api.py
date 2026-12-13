@@ -71,6 +71,7 @@ def health():
         {
             "status": "ok",
             "service": "ecovision-api",
+            "version": config.APP_VERSION,
             "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "dataset": {
                 "rows": int(len(dataset.frame)),
