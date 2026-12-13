@@ -1069,7 +1069,10 @@ input[type="range"] {
   .console__fields {
     display: grid;
     grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto;
-    align-items: start;
+    /* The indicator groups run two or three rows; anchoring the country and
+       year controls to the baseline keeps the card from carrying a dead band
+       of empty space under the two short columns. */
+    align-items: end;
   }
 
   .console__summary {
