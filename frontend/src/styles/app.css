@@ -385,7 +385,9 @@ select {
   }
 }
 
-@media (min-width: 560px) {
+/* The dataset chip needs real room: it appears only once the bar can hold it
+   beside the brand and the icon buttons without pushing past the viewport. */
+@media (min-width: 900px) {
   .chip {
     display: inline-flex;
   }

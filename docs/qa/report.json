@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T13:06:34.169Z",
+  "startedAt": "2026-12-13T13:08:29.844Z",
   "viewports": [
     {
       "name": "360x800",
@@ -163,6 +163,60 @@
       "heroTitle": "Two decades of environmental signal, read country by country",
       "consoleErrors": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-320x568.png"
+    },
+    {
+      "name": "375x812",
+      "width": 375,
+      "height": 812,
+      "mobile": true,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-375x812.png"
+    },
+    {
+      "name": "1280x800",
+      "width": 1280,
+      "height": 800,
+      "mobile": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1280x800.png"
+    },
+    {
+      "name": "600x960",
+      "width": 600,
+      "height": 960,
+      "mobile": false,
+      "scrollWidth": 600,
+      "clientWidth": 600,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-600x960.png"
     }
   ],
   "workflows": [
@@ -380,6 +434,6 @@
     }
   ],
   "failures": [],
-  "finishedAt": "2026-12-13T13:06:45.078Z",
+  "finishedAt": "2026-12-13T13:08:39.038Z",
   "ok": true
 }
