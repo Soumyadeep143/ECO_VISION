@@ -4,8 +4,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from flask import Flask, jsonify, send_from_directory
-from flask_cors import CORS
+from flask import Flask, jsonify, request, send_from_directory
 
 from . import config
 
@@ -21,14 +20,6 @@ def create_app() -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 1_000_000
     app.json.sort_keys = False
-
-    CORS(
-        app,
-        resources={r"/api/*": {"origins": config.allowed_origins()}},
-        methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
-        max_age=86400,
-    )
 
     app.register_blueprint(api_bp)
     _register_frontend(app)
@@ -64,6 +55,17 @@ def create_app() -> Flask:
 
     @app.after_request
     def _headers(response):
+        # CORS for /api/*. Hand-rolled rather than delegated so the behaviour is
+        # the same locally, in tests and behind Render's proxy.
+        if request.path.startswith("/api/"):
+            origin = request.headers.get("Origin")
+            allowed = config.allowed_origins()
+            if origin and ("*" in allowed or origin.rstrip("/") in allowed):
+                response.headers["Access-Control-Allow-Origin"] = "*" if "*" in allowed else origin
+                response.headers["Vary"] = "Origin"
+                response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+                response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+                response.headers["Access-Control-Max-Age"] = "86400"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         return response

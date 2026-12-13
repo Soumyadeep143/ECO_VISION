@@ -2,7 +2,6 @@
 # Pinned to compatible ranges rather than exact versions so Render's builder
 # resolves the newest patch release within each major line.
 Flask>=3.0,<4
-flask-cors>=4.0,<7
 pandas>=2.2,<3
 numpy>=1.26,<3
 scikit-learn>=1.5,<2
