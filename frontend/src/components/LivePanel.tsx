@@ -42,7 +42,9 @@ export function LivePanel({ country }: { country: string }) {
     <div className="live">
       <div className="live__head">
         <div>
-          {state === "ready" ? (
+          {state === "ready" && data?.stale ? (
+            <span className="badge badge--warn">Stale</span>
+          ) : state === "ready" ? (
             <span className="badge badge--live">
               <span className="badge__pulse" aria-hidden="true" />
               Live
@@ -88,6 +90,14 @@ export function LivePanel({ country }: { country: string }) {
             European AQI · US AQI {data.current.us_aqi ?? "—"} · measured{" "}
             {formatObservationTime(data.observed_at)} {data.location.timezone ? `(${data.location.timezone})` : ""}
           </p>
+
+          {data.stale ? (
+            <p className="live__stale" role="status">
+              <strong>Stale reading.</strong> The provider is unavailable right now
+              {data.stale_reason ? ` (${data.stale_reason})` : ""}. These are the last values we received, observed{" "}
+              {formatObservationTime(data.observed_at)}, not a current measurement.
+            </p>
+          ) : null}
 
           <div className="pollutant-grid">
             {POLLUTANTS.map((pollutant) => (

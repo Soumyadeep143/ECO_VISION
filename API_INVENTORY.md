@@ -11,7 +11,7 @@ One row per user-facing capability. "Frontend" names the module that calls it. A
 | Backtest + forecast | `POST /api/analyze` | `models.backtest()` | `api.postAnalyze` → `PredictionPanel` | algorithm in registry, horizon 1–20, min 8 observations | idle, fitting, error, metrics + caveats | PASS |
 | Computed insights | `POST /api/insights` | `insights.compute()` | `api.postInsights` → `InsightsPanel` | country + indicators + range | loading, error | PASS |
 | AI narrative | `POST /api/ai-summary` | Gemini via `config.GEMINI_API_KEY` | `api.postAiSummary` → `InsightsPanel` | body validation | "not configured" state, error | BLOCKED (no key) |
-| Live air quality | `GET /api/live/air-quality` | `live.py` → Open-Meteo, 15-minute in-process cache | `api.getLiveAirQuality` → `LivePanel` | country → centroid lookup | loading, error, refresh | PASS |
+| Live air quality | `GET /api/live/air-quality` | `live.py` → Open-Meteo, 60-minute cache plus a last-good payload | `api.getLiveAirQuality` → `LivePanel` | country → centroid lookup | loading, live, stale (`stale: true` + reason), error | BLOCKED upstream (429 quota); stale fallback implemented |
 | Exports | `GET /api/export/csv|json|png|pdf` | `exports.py` (pandas, matplotlib, reportlab) | `api.exportUrl` → `ExportBar` | same params as series | status line | PASS |
 
 ## Client behaviour

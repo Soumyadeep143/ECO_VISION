@@ -26,5 +26,7 @@ def _clear_live_cache():
     from ecovision import live
 
     live._CACHE.clear()
+    live._LAST_GOOD.clear()
     yield
     live._CACHE.clear()
+    live._LAST_GOOD.clear()

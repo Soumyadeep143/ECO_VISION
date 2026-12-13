@@ -7,10 +7,10 @@ Run on 13 December 2026 against commit `2e617f4`. Every command below was execut
 ```
 $ cd backend && python3 -m pytest -q
 ..................                                                       [100%]
-18 passed in 2.07s
+19 passed in 1.48s
 ```
 
-Covers the health contract, the meta contract, series validation, unknown routes, exports and the model endpoints. The health test asserts against `config.APP_VERSION` rather than a literal, so a version bump cannot silently drift.
+Covers the health contract, the meta contract, series validation, unknown routes, exports, the model endpoints, and the stale fallback for live air quality (a success followed by an upstream 429, served from the last good payload with stale: true). The health test asserts against `config.APP_VERSION` rather than a literal, so a version bump cannot silently drift.
 
 ## 2. Frontend build
 

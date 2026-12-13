@@ -143,6 +143,65 @@ def test_live_air_quality_success(client, monkeypatch):
     assert body["location"]["country_code"] == "IN"
 
 
+def test_live_air_quality_serves_last_good_payload_when_upstream_fails(client, monkeypatch):
+    from ecovision import live
+
+    class OkResponse:
+        status_code = 200
+
+        def json(self):
+            return {
+                "current": {"european_aqi": 42, "time": "2026-01-01T10:00"},
+                "current_units": {"european_aqi": "EAQI"},
+                "timezone_abbreviation": "IST",
+            }
+
+    class GeoResponse:
+        status_code = 200
+
+        def json(self):
+            return {
+                "results": [
+                    {
+                        "name": "India",
+                        "country": "India",
+                        "country_code": "IN",
+                        "latitude": 22.0,
+                        "longitude": 79.0,
+                        "timezone": "Asia/Kolkata",
+                        "feature_code": "PCLI",
+                    }
+                ]
+            }
+
+    def first_call(url, params=None, timeout=None):
+        return GeoResponse() if "geocoding" in url else OkResponse()
+
+    monkeypatch.setattr(live.requests, "get", first_call)
+    assert client.get("/api/live/air-quality?country=India").get_json()["current"]["european_aqi"] == 42
+
+    live._CACHE.clear()  # expire the fresh cache but keep the last good payload
+
+    class Refused:
+        status_code = 429
+        text = '{"error":true,"reason":"Daily API request limit exceeded. Please try again tomorrow."}'
+
+        def json(self):
+            return {}
+
+    def second_call(url, params=None, timeout=None):
+        return GeoResponse() if "geocoding" in url else Refused()
+
+    monkeypatch.setattr(live.requests, "get", second_call)
+    response = client.get("/api/live/air-quality?country=India")
+    body = response.get_json()
+    assert response.status_code == 200
+    assert body["stale"] is True
+    assert body["current"]["european_aqi"] == 42
+    assert body["observed_at"] == "2026-01-01T10:00"
+    assert "429" in body["stale_reason"]
+
+
 def test_live_air_quality_failure_is_502(client, monkeypatch):
     from ecovision import live
 

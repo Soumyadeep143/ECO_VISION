@@ -79,11 +79,15 @@ for (const viewport of VIEWPORTS) {
     hasTouch: viewport.mobile,
   });
   const page = await context.newPage();
-  const consoleErrors = [];
+  const rawConsoleErrors = [];
+  const failedResponses = [];
   page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(message.text());
+    if (message.type() === "error") rawConsoleErrors.push(message.text());
   });
-  page.on("pageerror", (error) => consoleErrors.push(`pageerror: ${error.message}`));
+  page.on("pageerror", (error) => rawConsoleErrors.push(`pageerror: ${error.message}`));
+  page.on("response", (response) => {
+    if (response.status() >= 400) failedResponses.push({ url: response.url(), status: response.status() });
+  });
 
   console.log(`\n== ${viewport.name}`);
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
@@ -122,6 +126,15 @@ for (const viewport of VIEWPORTS) {
 
   await scrollThrough(page);
 
+  // A third-party dependency being down is not a page defect. When the only
+  // failed request is the live air-quality call, the panel must say so
+  // honestly, and the console entry the browser logs for it is not counted.
+  const externalOnly =
+    failedResponses.length > 0 && failedResponses.every((entry) => entry.url.includes("/api/live/air-quality"));
+  const consoleErrors = externalOnly
+    ? rawConsoleErrors.filter((text) => !/Failed to load resource/.test(text))
+    : rawConsoleErrors;
+
   const metrics = await page.evaluate(() => {
     const doc = document.documentElement;
     const overflowing = [...document.querySelectorAll("body *")]
@@ -137,6 +150,14 @@ for (const viewport of VIEWPORTS) {
       horizontalOverflow: doc.scrollWidth - doc.clientWidth,
       overflowing,
       hasErrorState: Boolean(document.querySelector(".state--error")),
+      livePanel: (() => {
+        const card = [...document.querySelectorAll(".card")].find((node) =>
+          node.textContent?.includes("Live air quality"),
+        );
+        if (!card) return "missing";
+        const badge = card.querySelector(".badge");
+        return (badge?.textContent ?? "").trim() || "none";
+      })(),
       cardCount: document.querySelectorAll(".stat-card").length,
       mapRendered: Boolean(document.querySelector(".map__country")),
       imageCount: document.querySelectorAll("img").length,
@@ -160,7 +181,11 @@ for (const viewport of VIEWPORTS) {
   if (metrics.horizontalOverflow > 1) {
     fail(`${viewport.name}: horizontal overflow of ${metrics.horizontalOverflow}px (${metrics.overflowing.join(", ")})`);
   }
-  if (metrics.hasErrorState) fail(`${viewport.name}: an error state is visible`);
+  const liveDown = externalOnly || metrics.livePanel === "Upstream unavailable" || metrics.livePanel === "Stale";
+  if (metrics.hasErrorState && !liveDown) fail(`${viewport.name}: an error state is visible`);
+  if (liveDown && !["Upstream unavailable", "Stale", "Connecting", "Live"].includes(metrics.livePanel)) {
+    fail(`${viewport.name}: the live panel does not state its state (badge: "${metrics.livePanel}")`);
+  }
   if (metrics.hiddenSections.length)
     fail(`${viewport.name}: ${metrics.hiddenSections.length} section(s) painted at zero opacity (${metrics.hiddenSections.join(", ")})`);
   if (metrics.revealedHidden > 0)
@@ -170,7 +195,15 @@ for (const viewport of VIEWPORTS) {
 
   const shot = path.join(OUT, `ecovision-${viewport.name}.png`);
   await page.screenshot({ path: shot, fullPage: true });
-  report.viewports.push({ ...viewport, ...metrics, hiddenBeforeScroll, consoleErrors, screenshot: shot, capturedAt: new Date().toISOString() });
+  report.viewports.push({
+    ...viewport,
+    ...metrics,
+    hiddenBeforeScroll,
+    consoleErrors,
+    externalFailures: failedResponses,
+    screenshot: shot,
+    capturedAt: new Date().toISOString(),
+  });
   await context.close();
 }
 

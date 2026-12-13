@@ -145,6 +145,8 @@ export interface LiveAirQuality {
   fetched_at: string;
   source: { provider: string; dataset: string; url: string; note: string };
   cached: boolean;
+  stale?: boolean;
+  stale_reason?: string | null;
 }
 
 export interface AiSummary {

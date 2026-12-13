@@ -38,6 +38,12 @@ SOURCE = {
 
 _CACHE: dict[str, tuple[float, Any]] = {}
 
+# The last payload that upstream actually returned, per country, kept past the
+# cache expiry. A free shared egress IP can exhaust the provider's daily quota
+# through no fault of ours; a panel showing slightly old data with its
+# timestamp is better than an empty panel, as long as it says it is stale.
+_LAST_GOOD: dict[str, dict[str, Any]] = {}
+
 
 class LiveDataError(RuntimeError):
     pass
@@ -115,10 +121,30 @@ def geocode_country(country: str) -> dict[str, Any]:
 
 
 def air_quality(country: str) -> dict[str, Any]:
-    cached = _cache_get(f"aq:{country.lower()}")
+    key = f"aq:{country.lower()}"
+    cached = _cache_get(key)
     if cached:
         return {**cached, "cached": True}
 
+    try:
+        result = _fetch_air_quality(country)
+    except LiveDataError as exc:
+        stale = _LAST_GOOD.get(key)
+        if stale is None:
+            raise
+        return {
+            **stale,
+            "cached": True,
+            "stale": True,
+            "stale_reason": str(exc),
+        }
+
+    _cache_set(key, result)
+    _LAST_GOOD[key] = result
+    return result
+
+
+def _fetch_air_quality(country: str) -> dict[str, Any]:
     location = geocode_country(country)
     payload = _get(
         AIR_QUALITY_URL,
@@ -147,6 +173,6 @@ def air_quality(country: str) -> dict[str, Any]:
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": SOURCE,
         "cached": False,
+        "stale": False,
     }
-    _cache_set(f"aq:{country.lower()}", result)
     return result
