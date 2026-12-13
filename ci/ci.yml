@@ -75,6 +75,8 @@ jobs:
             sleep 1
           done
           echo "preview did not start"; cat /tmp/preview.log; exit 1
+      - name: The comparison endpoint and the series endpoint agree
+        run: node scripts/consistency.mjs http://127.0.0.1:5055
       - name: Layout, workflow and data-integrity harness
         run: |
           QA_ONLY=320x568,390x844,768x1024,1366x768,1920x1080 \

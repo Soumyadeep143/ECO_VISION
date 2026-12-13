@@ -85,6 +85,20 @@ blocking (serious/critical) violations: 0
 
 This is the full rule set rather than the subset Lighthouse runs. It does not replace a screen-reader walkthrough, which has not been done.
 
+## 5b. Cross-endpoint consistency
+
+```
+$ node scripts/consistency.mjs https://ecovision-api-kur0.onrender.com
+checked 1092 country-year values across 4 countries and 13 indicators
+no mismatches: the comparison endpoint and the series endpoint agree everywhere they overlap
+```
+
+The comparison panel and the trend panel answer the same question by different
+routes. This asserts they agree for every indicator over 1998-2018, so a reader
+who opens a country in one panel and the same country in the other cannot be
+shown two different numbers. It runs against the live API here and against the
+local API in CI.
+
 ## 6b. Accessibility-tree walkthrough (structural, no screen reader)
 
 ```
