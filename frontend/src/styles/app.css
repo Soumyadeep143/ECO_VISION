@@ -1747,8 +1747,11 @@ input[type="range"] {
 }
 
 .compare__share {
-  width: 100%;
+  /* A utility action: keep it the smallest thing on the row, not the widest. */
+  width: fit-content;
   min-height: 44px;
+  margin-left: auto;
+  padding-inline: 16px;
 }
 
 .compare__chart {
