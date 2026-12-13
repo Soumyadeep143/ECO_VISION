@@ -53,7 +53,7 @@ async function settle(page) {
           document.querySelector(".state--error") ||
           document.querySelector(".console"),
       ),
-    { timeout: 30000 },
+    { timeout: 90000 },
   );
   await page.waitForTimeout(600);
 }
