@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+      - name: Run the API tests
+        working-directory: backend
+        run: python -m pytest -q
+
+  ui:
+    name: Build and browser checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - name: Install the API, the frontend and the harness
+        run: |
+          pip install -r backend/requirements.txt
+          npm ci
+          npm ci --prefix frontend
+          npx playwright install --with-deps chromium
+      - name: Build the frontend against the local API
+        working-directory: frontend
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:5055
+      - name: Start the API
+        run: |
+          cd backend
+          PORT=5055 python app.py > /tmp/api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5055/api/health > /dev/null; then echo "API up"; exit 0; fi
+            sleep 2
+          done
+          echo "API did not start"; cat /tmp/api.log; exit 1
+      - name: Start the built frontend
+        run: |
+          cd frontend
+          npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then echo "preview up"; exit 0; fi
+            sleep 1
+          done
+          echo "preview did not start"; cat /tmp/preview.log; exit 1
+      - name: Layout, workflow and data-integrity harness
+        run: |
+          QA_ONLY=320x568,390x844,768x1024,1366x768,1920x1080 \
+            node scripts/qa.mjs http://127.0.0.1:4173
+      - name: Accessibility rules (axe, full WCAG A/AA)
+        run: node scripts/a11y.mjs http://127.0.0.1:4173
+      - name: Accessibility tree walkthrough
+        run: node scripts/atree.mjs http://127.0.0.1:4173
+      - name: Keyboard and reduced motion
+        run: node scripts/kbd.mjs http://127.0.0.1:4173
+      - name: Upload the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-evidence
+          path: docs/qa/
+          retention-days: 14
+      - name: API log on failure
+        if: failure()
+        run: cat /tmp/api.log
