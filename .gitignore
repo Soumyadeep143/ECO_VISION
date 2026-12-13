@@ -36,3 +36,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+# Frontend build output and tooling
+frontend/dist/
+frontend/.vite/
+.pytest_cache/

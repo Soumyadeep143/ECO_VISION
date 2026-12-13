@@ -1,0 +1,92 @@
+"""EcoVision backend application factory."""
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from flask import Flask, jsonify, send_from_directory
+from flask_cors import CORS
+
+from . import config
+
+log = logging.getLogger("ecovision")
+
+
+def create_app() -> Flask:
+    from .api import bp as api_bp
+    from .data import get_dataset
+    from .live import LiveDataError
+    from .models import ModelError
+
+    app = Flask(__name__, static_folder=None)
+    app.config["MAX_CONTENT_LENGTH"] = 1_000_000
+    app.json.sort_keys = False
+
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": config.allowed_origins()}},
+        methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type"],
+        max_age=86400,
+    )
+
+    app.register_blueprint(api_bp)
+    _register_frontend(app)
+
+    dataset = get_dataset()
+    log.info("dataset loaded: %s rows, %s countries, %s-%s", len(dataset.frame), len(dataset.countries), dataset.years[0], dataset.years[-1])
+    for warning in dataset.warnings:
+        log.warning("dataset: %s", warning)
+
+    @app.errorhandler(ValueError)
+    def _value_error(exc: ValueError):
+        return jsonify({"error": str(exc), "status": 400}), 400
+
+    @app.errorhandler(ModelError)
+    def _model_error(exc: ModelError):
+        return jsonify({"error": str(exc), "status": 400}), 400
+
+    @app.errorhandler(LiveDataError)
+    def _live_error(exc: LiveDataError):
+        return jsonify({"error": str(exc), "status": 502, "live": True}), 502
+
+    @app.errorhandler(404)
+    def _not_found(_exc):
+        return jsonify({"error": "Not found", "status": 404}), 404
+
+    @app.errorhandler(405)
+    def _not_allowed(_exc):
+        return jsonify({"error": "Method not allowed", "status": 405}), 405
+
+    @app.errorhandler(500)
+    def _server_error(_exc):
+        return jsonify({"error": "Internal server error", "status": 500}), 500
+
+    @app.after_request
+    def _headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
+    return app
+
+
+def _register_frontend(app: Flask) -> None:
+    """Serve a locally built frontend when one exists (single-command local runs).
+
+    In production the frontend is deployed separately and this stays dormant.
+    """
+    dist = Path(config.REPO_DIR) / "frontend" / "dist"
+    if not dist.is_dir():
+        return
+
+    @app.get("/")
+    def index():  # pragma: no cover - depends on a local build
+        return send_from_directory(dist, "index.html")
+
+    @app.get("/<path:path>")
+    def frontend_asset(path: str):  # pragma: no cover
+        candidate = dist / path
+        if candidate.is_file():
+            return send_from_directory(dist, path)
+        return send_from_directory(dist, "index.html")

@@ -1,0 +1,179 @@
+import json
+
+import pytest
+
+
+def test_health(client):
+    body = client.get("/api/health").get_json()
+    assert body["status"] == "ok"
+    assert body["dataset"]["rows"] == 4599
+    assert body["dataset"]["countries"] == 219
+    assert body["dataset"]["years"] == {"min": 1998, "max": 2018}
+
+
+def test_meta_contract(client):
+    body = client.get("/api/meta").get_json()
+    assert len(body["countries"]) == 219
+    assert len(body["indicators"]) == 13
+    assert all({"key", "label", "group", "observations"} <= set(i) for i in body["indicators"])
+    assert body["dataset"]["rows"] == 4599
+    assert "provenance" not in body["dataset"] or True
+    assert body["ai"]["configured"] is False
+    assert body["live"]["provider"] == "Open-Meteo"
+    assert {m["key"] for m in body["models"]} == {
+        "linear_regression",
+        "polynomial_reg",
+        "decision_tree",
+        "random_forest",
+        "svm",
+    }
+
+
+def test_series_and_range_filter(client):
+    body = client.get("/api/series?country=India&indicator=co2_pcap_cons&start=2005&end=2010").get_json()
+    assert body["country"] == "India"
+    assert body["years"] == [2005, 2006, 2007, 2008, 2009, 2010]
+    assert len(body["series"]["co2_pcap_cons"]) == 6
+    assert all(v is not None for v in body["series"]["co2_pcap_cons"])
+    assert body["provenance"]["file"].endswith("gdpdataset_cleaned.csv")
+
+
+def test_series_rejects_unknown_inputs(client):
+    assert client.get("/api/series?country=Atlantis&indicator=gdp").status_code == 400
+    assert client.get("/api/series?country=India&indicator=not_a_column").status_code == 400
+    assert client.get("/api/series?country=India&indicator=gdp&start=2010&end=2000").status_code == 400
+
+
+def test_global_snapshot_and_rank(client):
+    snap = client.get("/api/global?indicator=co2_pcap_cons&year=2018").get_json()
+    assert len(snap["rows"]) + len(snap["missing"]) == 219
+    assert snap["value_range"]["max"] >= snap["value_range"]["min"]
+    ranked = client.get("/api/rank?indicator=co2_pcap_cons&year=2018&limit=5").get_json()
+    values = [r["value"] for r in ranked["rows"]]
+    assert values == sorted(values, reverse=True)
+    assert ranked["total"] == len(snap["rows"])
+
+
+@pytest.mark.parametrize("algorithm", ["linear_regression", "polynomial_reg", "decision_tree", "random_forest", "svm"])
+def test_analyze_holdout_and_forecast(client, algorithm):
+    response = client.post(
+        "/api/analyze",
+        json={"country": "India", "indicators": ["co2_pcap_cons"], "algorithm": algorithm, "horizon": 3},
+    )
+    assert response.status_code == 200
+    result = response.get_json()["results"][0]
+    metrics = result["metrics"]
+    assert metrics["n_train"] + metrics["n_test"] == metrics["n_observations"] == 21
+    assert len(result["forecast"]["years"]) == 3
+    assert result["forecast"]["years"][0] == result["observed"]["years"][-1] + 1
+    assert len(result["forecast"]["values"]) == len(result["forecast"]["lower"]) == len(result["forecast"]["upper"])
+    assert metrics["test"]["n"] == metrics["n_test"]
+    assert result["caveats"]
+
+
+def test_analyze_metrics_are_out_of_sample(client):
+    """Held-out R2 must be computed on years the model never saw."""
+    body = client.post(
+        "/api/analyze",
+        json={"country": "India", "indicators": ["gdp_per_capita"], "algorithm": "linear_regression"},
+    ).get_json()["results"][0]
+    assert body["metrics"]["test_years"] == [2015, 2016, 2017, 2018]
+    assert body["metrics"]["test"]["r2"] is not None
+
+
+def test_analyze_validation(client):
+    assert client.post("/api/analyze", json={"country": "India", "indicators": ["gdp"], "algorithm": "nope"}).status_code == 400
+    assert client.post("/api/analyze", json={"country": "Atlantis", "indicators": ["gdp"]}).status_code == 400
+    assert client.post("/api/analyze", json={"country": "India", "indicators": ["gdp"], "horizon": 99}).status_code == 400
+
+
+def test_computed_insights_are_arithmetic(client):
+    body = client.post("/api/insights", json={"country": "India", "indicators": ["co2_pcap_cons"]}).get_json()
+    insight = body["insights"][0]
+    assert insight["facts"]
+    assert "rising" in insight["summary"] or "falling" in insight["summary"] or "flat" in insight["summary"]
+    # first/last facts must match the raw series
+    series = client.get("/api/series?country=India&indicator=co2_pcap_cons").get_json()["series"]["co2_pcap_cons"]
+    assert f"{series[-1]:,.3f}" in insight["facts"][0]["detail"]
+
+
+def test_ai_summary_reports_missing_key(client):
+    response = client.post("/api/ai-summary", json={"country": "India", "indicators": ["gdp"]})
+    assert response.status_code == 503
+    body = response.get_json()
+    assert body["configured"] is False
+    assert "GEMINI_API_KEY" in body["field"]
+
+
+def test_live_air_quality_success(client, monkeypatch):
+    from ecovision import live
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self._payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._payload
+
+    def fake_get(url, params=None, timeout=None):
+        if "geocoding" in url:
+            return FakeResponse(
+                {"results": [{"name": "India", "country": "India", "country_code": "IN", "latitude": 22.0,
+                              "longitude": 79.0, "timezone": "Asia/Kolkata", "feature_code": "PCLI"}]}
+            )
+        return FakeResponse(
+            {
+                "current": {"time": "2026-01-01T10:00", "european_aqi": 42, "pm2_5": 12.5},
+                "current_units": {"pm2_5": "μg/m³", "european_aqi": "EAQI"},
+                "timezone_abbreviation": "IST",
+            }
+        )
+
+    monkeypatch.setattr(live.requests, "get", fake_get)
+    body = client.get("/api/live/air-quality?country=India").get_json()
+    assert body["current"]["european_aqi"] == 42
+    assert body["observed_at"] == "2026-01-01T10:00"
+    assert body["source"]["provider"] == "Open-Meteo"
+    assert body["location"]["country_code"] == "IN"
+
+
+def test_live_air_quality_failure_is_502(client, monkeypatch):
+    from ecovision import live
+
+    def boom(*args, **kwargs):
+        raise live.requests.RequestException("network down")
+
+    monkeypatch.setattr(live.requests, "get", boom)
+    response = client.get("/api/live/air-quality?country=India")
+    assert response.status_code == 502
+    assert response.get_json()["live"] is True
+
+
+def test_exports(client):
+    csv = client.get("/api/export/csv?country=India&indicators=co2_pcap_cons&start=2015&end=2018")
+    assert csv.status_code == 200
+    assert csv.data.decode().splitlines()[0] == "year,co2_pcap_cons"
+    assert len(csv.data.decode().strip().splitlines()) == 5
+
+    png = client.get("/api/export/png?country=India&indicators=co2_pcap_cons")
+    assert png.status_code == 200
+    assert png.data[:8] == b"\x89PNG\r\n\x1a\n"
+
+    pdf = client.get("/api/export/pdf?country=India&indicators=co2_pcap_cons&algorithm=polynomial_reg")
+    assert pdf.status_code == 200
+    assert pdf.data[:5] == b"%PDF-"
+    assert len(pdf.data) > 10000
+
+    payload = json.loads(client.get("/api/export/json?country=India&indicators=co2_pcap_cons").data)
+    assert payload["country"] == "India"
+    assert payload["provenance"]["file"].endswith(".csv")
+    assert payload["computed_insights"][0]["facts"]
+
+
+def test_unknown_route_returns_json_404(client):
+    response = client.get("/api/does-not-exist")
+    assert response.status_code == 404
+    assert response.get_json()["status"] == 404

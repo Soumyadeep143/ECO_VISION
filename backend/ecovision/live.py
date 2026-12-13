@@ -1,0 +1,136 @@
+"""Live environmental data from Open-Meteo (no API key required).
+
+The bundled dataset stops at 2018, so nothing in it is "current". This module
+is the only place the dashboard reads present-day environmental values, and it
+always reports where they came from and when they were measured.
+"""
+from __future__ import annotations
+
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+import requests
+
+from . import config
+
+GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
+AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+CURRENT_FIELDS = [
+    "european_aqi",
+    "us_aqi",
+    "pm2_5",
+    "pm10",
+    "nitrogen_dioxide",
+    "sulphur_dioxide",
+    "ozone",
+    "carbon_monoxide",
+]
+
+SOURCE = {
+    "provider": "Open-Meteo",
+    "dataset": "CAMS European and global air-quality models, served by Open-Meteo",
+    "url": "https://open-meteo.com/en/docs/air-quality-api",
+    "note": "Live model output, refreshed upstream each hour. Not a ground-station measurement.",
+}
+
+_CACHE: dict[str, tuple[float, Any]] = {}
+
+
+class LiveDataError(RuntimeError):
+    pass
+
+
+def _cache_get(key: str):
+    entry = _CACHE.get(key)
+    if not entry:
+        return None
+    expires, value = entry
+    if expires < time.time():
+        _CACHE.pop(key, None)
+        return None
+    return value
+
+
+def _cache_set(key: str, value: Any) -> None:
+    _CACHE[key] = (time.time() + config.LIVE_CACHE_TTL_SECONDS, value)
+
+
+def _get(url: str, params: dict[str, Any]) -> dict[str, Any]:
+    try:
+        response = requests.get(url, params=params, timeout=config.LIVE_HTTP_TIMEOUT)
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as exc:  # network, timeout, HTTP error
+        raise LiveDataError(f"Upstream request to {url.split('/')[2]} failed: {exc.__class__.__name__}") from exc
+    except ValueError as exc:
+        raise LiveDataError("Upstream returned a response that was not JSON") from exc
+
+
+def geocode_country(country: str) -> dict[str, Any]:
+    cached = _cache_get(f"geo:{country.lower()}")
+    if cached:
+        return cached
+    payload = _get(GEOCODE_URL, {"name": country, "count": 10, "language": "en", "format": "json"})
+    results = payload.get("results") or []
+    if not results:
+        raise LiveDataError(f"No coordinates found for '{country}'")
+
+    wanted = country.strip().lower()
+    exact = [r for r in results if str(r.get("name", "")).strip().lower() == wanted]
+    pool = exact or results
+    # Prefer a country-level feature so "India" resolves to the country, not a town called India.
+    country_level = [r for r in pool if str(r.get("feature_code", "")).startswith("PCL")]
+    chosen = (country_level or pool)[0]
+
+    location = {
+        "name": chosen.get("name"),
+        "country": chosen.get("country"),
+        "country_code": chosen.get("country_code"),
+        "latitude": chosen.get("latitude"),
+        "longitude": chosen.get("longitude"),
+        "timezone": chosen.get("timezone"),
+        "feature_code": chosen.get("feature_code"),
+        "population": chosen.get("population"),
+    }
+    _cache_set(f"geo:{country.lower()}", location)
+    return location
+
+
+def air_quality(country: str) -> dict[str, Any]:
+    cached = _cache_get(f"aq:{country.lower()}")
+    if cached:
+        return {**cached, "cached": True}
+
+    location = geocode_country(country)
+    payload = _get(
+        AIR_QUALITY_URL,
+        {
+            "latitude": location["latitude"],
+            "longitude": location["longitude"],
+            "current": ",".join(CURRENT_FIELDS),
+            "timezone": "auto",
+        },
+    )
+    current = payload.get("current") or {}
+    if not current:
+        raise LiveDataError("Upstream returned no current air-quality values")
+
+    readings = {field: current.get(field) for field in CURRENT_FIELDS}
+    if all(value is None for value in readings.values()):
+        raise LiveDataError("Upstream returned no usable air-quality values for this location")
+
+    result = {
+        "country": country,
+        "location": location,
+        "current": readings,
+        "units": payload.get("current_units") or {},
+        "observed_at": current.get("time"),
+        "observed_at_unit": payload.get("timezone_abbreviation"),
+        "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source": SOURCE,
+        "cached": False,
+    }
+    _cache_set(f"aq:{country.lower()}", result)
+    return result

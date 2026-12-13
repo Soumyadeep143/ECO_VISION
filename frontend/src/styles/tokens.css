@@ -1,0 +1,82 @@
+/* Design tokens. Light is the default; [data-theme="dark"] flips the surface set. */
+:root {
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  --bg: #f3f7f2;
+  --bg-tint: #e9f0e7;
+  --surface: #ffffff;
+  --surface-2: #f7faf6;
+  --surface-3: #eef4ed;
+  --ink: #0b1712;
+  --ink-soft: #33453c;
+  --muted: #5f736a;
+  --muted-2: #7d8f86;
+  --line: #dde7dc;
+  --line-strong: #c3d3c5;
+
+  --moss: #1c7a52;
+  --moss-ink: #10543a;
+  --moss-soft: #e3f1e9;
+  --sky: #2b6c8f;
+  --sky-soft: #e2eef5;
+  --clay: #a55f2c;
+  --clay-soft: #f6e9dd;
+  --amber: #96660f;
+  --amber-soft: #f8efd9;
+  --danger: #a33524;
+  --danger-soft: #fae7e3;
+
+  --map-empty: #e8eee7;
+  --map-stroke: #ffffff;
+
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow-1: 0 1px 2px rgba(11, 23, 18, 0.04);
+  --shadow-2: 0 1px 2px rgba(11, 23, 18, 0.04), 0 18px 40px -28px rgba(11, 23, 18, 0.45);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --max-width: 1240px;
+  --topbar-height: 64px;
+}
+
+[data-theme="dark"] {
+  --bg: #08110d;
+  --bg-tint: #0c1712;
+  --surface: #0f1c16;
+  --surface-2: #122019;
+  --surface-3: #17281f;
+  --ink: #e9f1ea;
+  --ink-soft: #c6d6cc;
+  --muted: #91a79a;
+  --muted-2: #74897d;
+  --line: #1d2f25;
+  --line-strong: #2a4235;
+
+  --moss: #5ccf9b;
+  --moss-ink: #8fe3bb;
+  --moss-soft: #12291f;
+  --sky: #74b8dd;
+  --sky-soft: #10222c;
+  --clay: #e0a06a;
+  --clay-soft: #2a1d12;
+  --amber: #e0b256;
+  --amber-soft: #2a2113;
+  --danger: #ef8a76;
+  --danger-soft: #2b1512;
+
+  --map-empty: #14231c;
+  --map-stroke: #0f1c16;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 50px -30px rgba(0, 0, 0, 0.8);
+}
