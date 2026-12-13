@@ -1746,6 +1746,11 @@ input[type="range"] {
   cursor: not-allowed;
 }
 
+.compare__share {
+  width: 100%;
+  min-height: 44px;
+}
+
 .compare__chart {
   width: 100%;
   min-width: 0;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
   Legend,
@@ -44,6 +44,8 @@ export function ComparePanel({
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState("");
+  const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  const copyTimer = useRef<number | null>(null);
   const reduced = useReducedMotion();
 
   const signature = countries.join("|");
@@ -80,6 +82,37 @@ export function ComparePanel({
       return row;
     });
   }, [data]);
+
+  useEffect(() => () => {
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+  }, []);
+
+  async function copyLink() {
+    // The address bar already holds the whole view; this only makes it reachable.
+    const url = window.location.href;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    } catch {
+      try {
+        const field = document.createElement("textarea");
+        field.value = url;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.top = "-1000px";
+        document.body.appendChild(field);
+        field.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(field);
+      } catch {
+        ok = false;
+      }
+    }
+    setCopied(ok ? "copied" : "failed");
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopied("idle"), 4000);
+  }
 
   function addCountry(name: string) {
     if (!name || countries.includes(name) || countries.length >= MAX_COUNTRIES) return;
@@ -130,6 +163,23 @@ export function ComparePanel({
                 </option>
               ))}
           </select>
+        </div>
+
+        <div className="field">
+          <span className="field__label">
+            Share
+            <span className="field__hint">the link carries this selection</span>
+          </span>
+          <button type="button" className="button button--quiet compare__share" onClick={() => void copyLink()}>
+            {copied === "copied" ? "Link copied" : copied === "failed" ? "Copy failed, copy the address bar" : "Copy link to this view"}
+          </button>
+          <p className="field__hint" role="status" aria-live="polite">
+            {copied === "copied"
+              ? "Copied. Opening that link restores these countries, this indicator and the year range."
+              : copied === "failed"
+                ? "The browser refused clipboard access; the address bar holds the same link."
+                : ""}
+          </p>
         </div>
 
         <div className="field">

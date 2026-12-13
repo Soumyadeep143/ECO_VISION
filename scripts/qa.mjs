@@ -358,6 +358,15 @@ if (!SKIP_WORKFLOW) {
     if (parsed.searchParams.get("indicator") !== "life_expectancy") {
       throw new Error("export link does not carry the compared indicator");
     }
+    await page.locator(".compare__share").click();
+    await page.waitForFunction(
+      () => /Link copied|Copy failed/.test(document.querySelector(".compare__share")?.textContent ?? ""),
+      { timeout: 10000 },
+    );
+    const shareText = await page.locator(".compare__share").textContent();
+    if (!/Link copied/.test(shareText ?? "")) {
+      throw new Error(`the copy control reported "${shareText}", so the link was not placed on the clipboard`);
+    }
   });
 
   await step("run the backtest and forecast", async () => {
