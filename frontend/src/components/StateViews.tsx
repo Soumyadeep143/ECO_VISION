@@ -4,11 +4,11 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={`skeleton ${className ?? ""}`} aria-hidden="true" />;
 }
 
-export function ChartSkeleton() {
+export function ChartSkeleton({ variant = "chart" }: { variant?: "chart" | "map" }) {
   return (
     <div style={{ display: "grid", gap: 10 }} aria-hidden="true">
       <Skeleton className="skeleton--title" />
-      <Skeleton className="skeleton--chart" />
+      <Skeleton className={variant === "map" ? "skeleton--map" : "skeleton--chart"} />
     </div>
   );
 }

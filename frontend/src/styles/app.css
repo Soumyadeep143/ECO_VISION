@@ -506,6 +506,33 @@ select {
   }
 }
 
+/* ------------------------------------------------------------- cold start */
+
+.cold-start {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: var(--shadow-3);
+  animation: slide-up 200ms var(--ease-out);
+}
+
+.cold-start strong {
+  color: var(--ink);
+}
+
 /* ------------------------------------------------------------------- hero */
 
 .hero {
@@ -786,6 +813,9 @@ select {
 
 .console {
   position: sticky;
+  /* Matches the real console height at each width, so the loading placeholder
+     and the live controls occupy the same box and nothing below them moves. */
+  min-height: 76px;
   top: var(--topbar-h);
   z-index: 30;
   margin-top: clamp(16px, 3vw, 26px);
@@ -1319,7 +1349,7 @@ input[type="range"] {
 
 @media (min-width: 640px) {
   .grid--stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 }
 
@@ -1338,7 +1368,7 @@ input[type="range"] {
   }
 
   .grid--stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 }
 
@@ -2167,7 +2197,38 @@ input[type="range"] {
 }
 
 .skeleton--chart {
-  height: 240px;
+  height: 320px;
+}
+
+.skeleton--map {
+  height: auto;
+  aspect-ratio: 2 / 1;
+  min-height: 220px;
+}
+
+/* Placeholder for the console bar while the dataset index loads, so the page
+   below it does not jump when the real controls arrive. */
+.console--placeholder {
+  display: grid;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .console {
+    min-height: 229px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .console {
+    min-height: 201px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .console {
+    min-height: 193px;
+  }
 }
 
 @keyframes shimmer {
@@ -2178,22 +2239,20 @@ input[type="range"] {
 
 /* ------------------------------------------------------------------- reveal */
 
+/* Entrance animation moves the element, it never hides it. A section that is
+   only visible once an observer fires is blank in a full-page screenshot, in
+   print, and for anyone whose scroll outruns the observer. */
 .reveal {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 520ms var(--ease-out),
-    transform 520ms var(--ease-out);
+  transform: translateY(10px);
+  transition: transform 480ms var(--ease-out);
 }
 
 .reveal.is-visible {
-  opacity: 1;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {
-    opacity: 1;
     transform: none;
     transition: none;
   }

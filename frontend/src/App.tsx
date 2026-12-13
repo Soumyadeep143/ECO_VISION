@@ -13,6 +13,7 @@ import { FieldNotes } from "./components/FieldNotes";
 import { Method } from "./components/Method";
 import { Footer } from "./components/Footer";
 import { Reveal } from "./components/Reveal";
+import { ColdStartNotice } from "./components/ColdStartNotice";
 import { ChartSkeleton, EmptyState, ErrorState, StatSkeleton } from "./components/StateViews";
 
 // Heavy chart and map libraries load on demand, so the first paint is HTML,
@@ -214,16 +215,22 @@ export default function App() {
         Skip to content
       </a>
       <Header dataset={meta?.dataset ?? null} theme={theme} onToggleTheme={toggle} />
+      <ColdStartNotice />
 
       <main className="shell" id="main">
         <Hero meta={meta} country={country} onCountry={setCountry} />
 
         {metaState === "loading" ? (
-          <div className="grid grid--stats" aria-busy="true">
-            <StatSkeleton />
-            <StatSkeleton />
-            <StatSkeleton />
-          </div>
+          <>
+            <div className="console console--placeholder" aria-hidden="true">
+              <div className="skeleton" style={{ height: 52, borderRadius: 12 }} />
+            </div>
+            <div className="grid grid--stats" aria-busy="true">
+              <StatSkeleton />
+              <StatSkeleton />
+              <StatSkeleton />
+            </div>
+          </>
         ) : metaState === "error" ? (
           <ErrorState
             title="The API did not answer"
@@ -379,7 +386,7 @@ export default function App() {
                       onRetry={() => setMapYear((year) => year)}
                     />
                   ) : (
-                    <Suspense fallback={<ChartSkeleton />}>
+                    <Suspense fallback={<ChartSkeleton variant="map" />}>
                       <WorldMap
                         snapshot={snapshot}
                         indicator={primaryMeta}

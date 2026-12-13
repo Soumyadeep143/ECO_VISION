@@ -11,6 +11,10 @@ import type {
 
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
+/** The API runs on a free instance that sleeps when it has been idle. */
+const SLOW_AFTER_MS = 4000;
+const REQUEST_TIMEOUT_MS = 75000;
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -20,24 +24,75 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
+type SlowListener = (active: boolean) => void;
+const slowListeners = new Set<SlowListener>();
+let slowRequests = 0;
+
+/** Subscribe to "a request has been waiting a while" so the UI can say why. */
+export function subscribeSlowRequests(listener: SlowListener): () => void {
+  slowListeners.add(listener);
+  listener(slowRequests > 0);
+  return () => {
+    slowListeners.delete(listener);
+  };
+}
+
+function markSlow(active: boolean) {
+  slowRequests = Math.max(0, slowRequests + (active ? 1 : -1));
+  slowListeners.forEach((listener) => listener(slowRequests > 0));
+}
+
+async function once<T>(path: string, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const slowTimer = window.setTimeout(() => markSlow(true), SLOW_AFTER_MS);
+  const timeoutTimer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let slow = false;
+
   try {
-    response = await fetch(`${API_BASE}${path}`, init);
-  } catch {
-    throw new ApiError("The API could not be reached. Check your connection and try again.", 0);
-  }
-  if (!response.ok) {
-    let message = `Request failed (${response.status})`;
+    let response: Response;
     try {
-      const body = (await response.json()) as { error?: string };
-      if (body?.error) message = body.error;
-    } catch {
-      /* non-JSON error body */
+      response = await fetch(`${API_BASE}${path}`, { ...init, signal: controller.signal });
+    } catch (error) {
+      slow = slowRequests > 0;
+      if ((error as Error)?.name === "AbortError") {
+        throw new ApiError(
+          "The API did not answer within 75 seconds. It runs on a free instance that sleeps when idle, so the first request can take up to a minute to wake it.",
+          0,
+        );
+      }
+      throw new ApiError("The API could not be reached. Check your connection and try again.", 0);
     }
-    throw new ApiError(message, response.status);
+
+    if (!response.ok) {
+      let message = `Request failed (${response.status})`;
+      try {
+        const body = (await response.json()) as { error?: string };
+        if (body?.error) message = body.error;
+      } catch {
+        /* non-JSON error body */
+      }
+      throw new ApiError(message, response.status);
+    }
+
+    return (await response.json()) as T;
+  } finally {
+    window.clearTimeout(slowTimer);
+    window.clearTimeout(timeoutTimer);
+    if (slow) markSlow(false);
   }
-  return (await response.json()) as T;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  try {
+    return await once<T>(path, init);
+  } catch (error) {
+    // One retry for a network-level failure: a sleeping free instance drops the
+    // first connection while it starts. A 4xx is a real answer and is not retried.
+    if (error instanceof ApiError && error.status === 0) {
+      return once<T>(path, init);
+    }
+    throw error;
+  }
 }
 
 function query(params: Record<string, string | number | null | undefined>, indicators?: string[]): string {
