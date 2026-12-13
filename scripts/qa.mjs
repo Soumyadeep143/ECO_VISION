@@ -237,6 +237,12 @@ if (!SKIP_WORKFLOW) {
 
   await step("hero counters match the API at rest", async () => {
     const api = process.env.QA_API ?? "https://ecovision-api-kur0.onrender.com";
+    // Wait for the dataset index to arrive. The first value rendered is the
+    // real one, so as soon as the placeholder is gone the number must be exact.
+    await page.waitForFunction(
+      () => [...document.querySelectorAll(".hero__stat dd")].every((node) => (node.textContent ?? "").trim() !== "—"),
+      { timeout: 45000 },
+    );
     const meta = await (await fetch(`${api}/api/meta`)).json();
     const expected = {
       Observations: meta.dataset.rows,
@@ -332,6 +338,42 @@ if (!SKIP_WORKFLOW) {
     await page.waitForSelector(".metric__value", { timeout: 45000 });
     const text = await page.locator(".metric__value").first().textContent();
     if (!text || text === "n/a") throw new Error(`held-out R² came back as ${text}`);
+  });
+
+  await step("stale air-quality payload is labelled, not hidden", async () => {
+    // Stub only the live endpoint with a stale payload: the UI must say the
+    // reading is old rather than present it as current.
+    await page.route("**/api/live/air-quality*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          country: "India",
+          location: { name: "India", country: "India", country_code: "IN", latitude: 22, longitude: 79, timezone: "Asia/Kolkata" },
+          current: { european_aqi: 47, us_aqi: 96, pm2_5: 27.6, pm10: 34.8, nitrogen_dioxide: 2.1, sulphur_dioxide: 5.6, ozone: 92, carbon_monoxide: 257 },
+          units: { european_aqi: "EAQI", pm2_5: "ug/m3" },
+          observed_at: "2026-12-13T19:30",
+          fetched_at: "2026-12-13T19:45:00+00:00",
+          source: { provider: "Open-Meteo", dataset: "CAMS", url: "https://open-meteo.com/en/docs/air-quality-api", note: "Live model output." },
+          cached: true,
+          stale: true,
+          stale_reason: "air-quality-api.open-meteo.com returned HTTP 429 (Daily API request limit exceeded. Please try again tomorrow.)",
+        }),
+      }),
+    );
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await settle(page);
+    await page.waitForSelector(".live__stale", { timeout: 20000 });
+    const badge = (await page.locator(".badge--warn").first().textContent())?.trim();
+    const note = (await page.locator(".live__stale").first().textContent())?.trim() ?? "";
+    if (badge !== "Stale") throw new Error(`expected a Stale badge, got "${badge}"`);
+    if (!/not a current measurement/i.test(note)) throw new Error(`stale note missing its caveat: "${note.slice(0, 80)}"`);
+    if (!/429/.test(note)) throw new Error("stale note does not name the upstream reason");
+    const value = await page.locator(".live__value").first().textContent();
+    if ((value ?? "").trim() !== "47") throw new Error(`stale reading should still show 47, got "${value}"`);
+    await page.unroute("**/api/live/air-quality*");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await settle(page);
   });
 
   await step("open the mobile filter sheet", async () => {

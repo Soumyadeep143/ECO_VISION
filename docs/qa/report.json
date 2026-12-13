@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T14:38:51.625Z",
+  "startedAt": "2026-12-13T15:12:32.994Z",
   "viewports": [
     {
       "name": "320x568",
@@ -389,6 +389,87 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": false,
+      "error": "Observations reads 0 right after load, API says 4599"
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
   "failures": [],
@@ -406,7 +487,7 @@
       "status": 502
     },
     {
-      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Canada",
+      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
       "status": 502
     },
     {
@@ -414,6 +495,6 @@
       "status": 502
     }
   ],
-  "finishedAt": "2026-12-13T14:39:00.976Z",
+  "finishedAt": "2026-12-13T15:12:43.345Z",
   "ok": true
 }
