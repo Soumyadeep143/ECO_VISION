@@ -2253,19 +2253,19 @@ input[type="range"] {
 
 @media (min-width: 900px) {
   .console {
-    min-height: 229px;
+    min-height: 241px;
   }
 }
 
 @media (min-width: 1200px) {
   .console {
-    min-height: 201px;
+    min-height: 223px;
   }
 }
 
 @media (min-width: 1600px) {
   .console {
-    min-height: 193px;
+    min-height: 223px;
   }
 }
 

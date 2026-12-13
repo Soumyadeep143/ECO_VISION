@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T15:12:32.994Z",
+  "startedAt": "2026-12-13T15:40:35.855Z",
   "viewports": [
     {
       "name": "320x568",
@@ -11,7 +11,8 @@
       "clientWidth": 320,
       "horizontalOverflow": 0,
       "overflowing": [],
-      "hasErrorState": false,
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
       "cardCount": 1,
       "mapRendered": true,
       "imageCount": 6,
@@ -21,8 +22,14 @@
       "revealedHidden": 0,
       "hiddenBeforeScroll": [],
       "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-320x568.png",
-      "capturedAt": "2026-12-13T13:48:54.403Z"
+      "capturedAt": "2026-12-13T15:39:40.106Z"
     },
     {
       "name": "360x800",
@@ -33,7 +40,8 @@
       "clientWidth": 360,
       "horizontalOverflow": 0,
       "overflowing": [],
-      "hasErrorState": false,
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
       "cardCount": 1,
       "mapRendered": true,
       "imageCount": 6,
@@ -43,8 +51,14 @@
       "revealedHidden": 0,
       "hiddenBeforeScroll": [],
       "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-360x800.png",
-      "capturedAt": "2026-12-13T13:49:04.365Z"
+      "capturedAt": "2026-12-13T15:39:50.000Z"
     },
     {
       "name": "375x812",
@@ -55,7 +69,8 @@
       "clientWidth": 375,
       "horizontalOverflow": 0,
       "overflowing": [],
-      "hasErrorState": false,
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
       "cardCount": 1,
       "mapRendered": true,
       "imageCount": 6,
@@ -65,162 +80,14 @@
       "revealedHidden": 0,
       "hiddenBeforeScroll": [],
       "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-375x812.png",
-      "capturedAt": "2026-12-13T13:49:14.374Z"
-    },
-    {
-      "name": "430x932",
-      "width": 430,
-      "height": 932,
-      "mobile": true,
-      "scrollWidth": 430,
-      "clientWidth": 430,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-430x932.png",
-      "capturedAt": "2026-12-13T13:49:34.131Z"
-    },
-    {
-      "name": "600x960",
-      "width": 600,
-      "height": 960,
-      "mobile": false,
-      "scrollWidth": 600,
-      "clientWidth": 600,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-600x960.png",
-      "capturedAt": "2026-12-13T13:49:42.858Z"
-    },
-    {
-      "name": "768x1024",
-      "width": 768,
-      "height": 1024,
-      "mobile": false,
-      "scrollWidth": 768,
-      "clientWidth": 768,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-768x1024.png",
-      "capturedAt": "2026-12-13T13:49:58.278Z"
-    },
-    {
-      "name": "1280x800",
-      "width": 1280,
-      "height": 800,
-      "mobile": false,
-      "scrollWidth": 1280,
-      "clientWidth": 1280,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1280x800.png",
-      "capturedAt": "2026-12-13T13:50:12.884Z"
-    },
-    {
-      "name": "1366x768",
-      "width": 1366,
-      "height": 768,
-      "mobile": false,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
-      "capturedAt": "2026-12-13T13:50:20.269Z"
-    },
-    {
-      "name": "1440x900",
-      "width": 1440,
-      "height": 900,
-      "mobile": false,
-      "scrollWidth": 1440,
-      "clientWidth": 1440,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1440x900.png",
-      "capturedAt": "2026-12-13T13:50:27.555Z"
-    },
-    {
-      "name": "1920x1080",
-      "width": 1920,
-      "height": 1080,
-      "mobile": false,
-      "scrollWidth": 1920,
-      "clientWidth": 1920,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png",
-      "capturedAt": "2026-12-13T13:50:34.875Z"
+      "capturedAt": "2026-12-13T15:39:59.886Z"
     },
     {
       "name": "390x844",
@@ -249,7 +116,94 @@
         }
       ],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png",
-      "capturedAt": "2026-12-13T14:38:08.441Z"
+      "capturedAt": "2026-12-13T15:40:09.262Z"
+    },
+    {
+      "name": "430x932",
+      "width": 430,
+      "height": 932,
+      "mobile": true,
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-430x932.png",
+      "capturedAt": "2026-12-13T15:40:18.936Z"
+    },
+    {
+      "name": "600x960",
+      "width": 600,
+      "height": 960,
+      "mobile": false,
+      "scrollWidth": 600,
+      "clientWidth": 600,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-600x960.png",
+      "capturedAt": "2026-12-13T15:40:27.606Z"
+    },
+    {
+      "name": "768x1024",
+      "width": 768,
+      "height": 1024,
+      "mobile": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-768x1024.png",
+      "capturedAt": "2026-12-13T15:40:44.538Z"
     },
     {
       "name": "1024x768",
@@ -278,223 +232,127 @@
         }
       ],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1024x768.png",
-      "capturedAt": "2026-12-13T14:38:15.619Z"
+      "capturedAt": "2026-12-13T15:40:51.313Z"
+    },
+    {
+      "name": "1280x800",
+      "width": 1280,
+      "height": 800,
+      "mobile": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1280x800.png",
+      "capturedAt": "2026-12-13T15:40:58.278Z"
+    },
+    {
+      "name": "1366x768",
+      "width": 1366,
+      "height": 768,
+      "mobile": false,
+      "scrollWidth": 1366,
+      "clientWidth": 1366,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
+      "capturedAt": "2026-12-13T15:41:05.533Z"
+    },
+    {
+      "name": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1440x900.png",
+      "capturedAt": "2026-12-13T15:41:12.685Z"
+    },
+    {
+      "name": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "mobile": false,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": true,
+      "livePanel": "Upstream unavailable",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [
+        {
+          "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+          "status": 502
+        }
+      ],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png",
+      "capturedAt": "2026-12-13T15:41:19.754Z"
     }
   ],
-  "workflows": [
-    {
-      "step": "hero counters match the API at rest",
-      "ok": true
-    },
-    {
-      "step": "search a country and load it",
-      "ok": true
-    },
-    {
-      "step": "stat card value matches the series API",
-      "ok": true
-    },
-    {
-      "step": "toggle a second indicator",
-      "ok": true
-    },
-    {
-      "step": "select a country from the ranking",
-      "ok": true
-    },
-    {
-      "step": "select a country from the map",
-      "ok": true
-    },
-    {
-      "step": "run the backtest and forecast",
-      "ok": true
-    },
-    {
-      "step": "open the mobile filter sheet",
-      "ok": true
-    },
-    {
-      "step": "open the section drawer",
-      "ok": true
-    },
-    {
-      "step": "hero counters match the API at rest",
-      "ok": true
-    },
-    {
-      "step": "search a country and load it",
-      "ok": true
-    },
-    {
-      "step": "stat card value matches the series API",
-      "ok": true
-    },
-    {
-      "step": "toggle a second indicator",
-      "ok": true
-    },
-    {
-      "step": "select a country from the ranking",
-      "ok": true
-    },
-    {
-      "step": "select a country from the map",
-      "ok": true
-    },
-    {
-      "step": "run the backtest and forecast",
-      "ok": true
-    },
-    {
-      "step": "open the mobile filter sheet",
-      "ok": true
-    },
-    {
-      "step": "open the section drawer",
-      "ok": true
-    },
-    {
-      "step": "hero counters match the API at rest",
-      "ok": true
-    },
-    {
-      "step": "search a country and load it",
-      "ok": true
-    },
-    {
-      "step": "stat card value matches the series API",
-      "ok": true
-    },
-    {
-      "step": "toggle a second indicator",
-      "ok": true
-    },
-    {
-      "step": "select a country from the ranking",
-      "ok": true
-    },
-    {
-      "step": "select a country from the map",
-      "ok": true
-    },
-    {
-      "step": "run the backtest and forecast",
-      "ok": true
-    },
-    {
-      "step": "open the mobile filter sheet",
-      "ok": true
-    },
-    {
-      "step": "open the section drawer",
-      "ok": true
-    },
-    {
-      "step": "hero counters match the API at rest",
-      "ok": false,
-      "error": "Observations reads 0 right after load, API says 4599"
-    },
-    {
-      "step": "search a country and load it",
-      "ok": true
-    },
-    {
-      "step": "stat card value matches the series API",
-      "ok": true
-    },
-    {
-      "step": "toggle a second indicator",
-      "ok": true
-    },
-    {
-      "step": "select a country from the ranking",
-      "ok": true
-    },
-    {
-      "step": "select a country from the map",
-      "ok": true
-    },
-    {
-      "step": "run the backtest and forecast",
-      "ok": true
-    },
-    {
-      "step": "stale air-quality payload is labelled, not hidden",
-      "ok": true
-    },
-    {
-      "step": "open the mobile filter sheet",
-      "ok": true
-    },
-    {
-      "step": "open the section drawer",
-      "ok": true
-    },
-    {
-      "step": "hero counters match the API at rest",
-      "ok": true
-    },
-    {
-      "step": "search a country and load it",
-      "ok": true
-    },
-    {
-      "step": "stat card value matches the series API",
-      "ok": true
-    },
-    {
-      "step": "toggle a second indicator",
-      "ok": true
-    },
-    {
-      "step": "select a country from the ranking",
-      "ok": true
-    },
-    {
-      "step": "select a country from the map",
-      "ok": true
-    },
-    {
-      "step": "run the backtest and forecast",
-      "ok": true
-    },
-    {
-      "step": "stale air-quality payload is labelled, not hidden",
-      "ok": true
-    },
-    {
-      "step": "open the mobile filter sheet",
-      "ok": true
-    },
-    {
-      "step": "open the section drawer",
-      "ok": true
-    }
-  ],
+  "workflows": [],
   "failures": [],
-  "workflowExternalFailures": [
-    {
-      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
-      "status": 502
-    },
-    {
-      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Brazil",
-      "status": 502
-    },
-    {
-      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Singapore",
-      "status": 502
-    },
-    {
-      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
-      "status": 502
-    },
-    {
-      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Kenya",
-      "status": 502
-    }
-  ],
-  "finishedAt": "2026-12-13T15:12:43.345Z",
+  "finishedAt": "2026-12-13T15:41:19.808Z",
   "ok": true
 }
