@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ecovision-soumyadeep143s-projects.vercel.app/sitemap.xml
+Sitemap: https://ecovision-soumyadeep.vercel.app/sitemap.xml
