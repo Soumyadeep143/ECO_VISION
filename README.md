@@ -137,10 +137,20 @@ exports.
 
 - Build: `npm run build` · Output: `dist` · Env: `VITE_API_BASE_URL`
 
-The Vercel project here was published as a static upload of the built `dist`
-directory. Connecting the repo instead works with the settings above; add
-`VITE_API_BASE_URL` in the project's environment variables first, or the build
-will call the API on its own origin.
+The Vercel project is connected to this GitHub repository, so a push to `main`
+builds and deploys on its own. Project settings: root directory `frontend`,
+build `npm run build`, output `dist`, framework Vite, environment variable
+`VITE_API_BASE_URL` set for production, preview and development. The footer
+shows the built version (`v2.0.1`) so a deploy can be confirmed from the page.
+
+The Render service was created from this repository's public URL, which Render
+treats as a plain Git remote: it has no webhook, so it does **not** auto-deploy.
+Render's docs are explicit that "services that use a prebuilt Docker image or a
+public Git repository URL must be deployed manually". To enable push-to-deploy,
+install the Render GitHub App and grant it this repository
+(https://github.com/apps/render/installations/new), then re-link the service
+through the repo picker in the dashboard. Until then, deploy with "Deploy latest
+commit" in the dashboard or `POST /v1/services/{id}/deploys`.
 
 ## Layout
 
