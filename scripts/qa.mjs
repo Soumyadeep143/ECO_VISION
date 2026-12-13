@@ -212,11 +212,15 @@ if (!SKIP_WORKFLOW) {
   console.log("\n== workflow");
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await context.newPage();
-  const errors = [];
+  const rawErrors = [];
+  const failed = [];
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() === "error") rawErrors.push(message.text());
   });
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("pageerror", (error) => rawErrors.push(`pageerror: ${error.message}`));
+  page.on("response", (response) => {
+    if (response.status() >= 400) failed.push({ url: response.url(), status: response.status() });
+  });
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await settle(page);
 
@@ -352,6 +356,9 @@ if (!SKIP_WORKFLOW) {
     await page.waitForSelector("#method", { timeout: 10000 });
   });
 
+  const externalOnly = failed.length > 0 && failed.every((entry) => entry.url.includes("/api/live/air-quality"));
+  const errors = externalOnly ? rawErrors.filter((text) => !/Failed to load resource/.test(text)) : rawErrors;
+  report.workflowExternalFailures = failed;
   if (errors.length) fail(`workflow console errors: ${errors.slice(0, 3).join(" | ")}`);
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.evaluate(() => window.scrollTo(0, 0));

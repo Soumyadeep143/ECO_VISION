@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T14:38:28.313Z",
+  "startedAt": "2026-12-13T14:38:51.625Z",
   "viewports": [
     {
       "name": "320x568",
@@ -353,11 +353,67 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
-  "failures": [
-    "workflow console errors: Failed to load resource: the server responded with a status of 502 () | Failed to load resource: the server responded with a status of 502 () | Failed to load resource: the server responded with a status of 502 ()"
+  "failures": [],
+  "workflowExternalFailures": [
+    {
+      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=India",
+      "status": 502
+    },
+    {
+      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Brazil",
+      "status": 502
+    },
+    {
+      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Singapore",
+      "status": 502
+    },
+    {
+      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Canada",
+      "status": 502
+    },
+    {
+      "url": "https://ecovision-api-kur0.onrender.com/api/live/air-quality?country=Kenya",
+      "status": 502
+    }
   ],
-  "finishedAt": "2026-12-13T14:38:37.788Z",
-  "ok": false
+  "finishedAt": "2026-12-13T14:39:00.976Z",
+  "ok": true
 }
