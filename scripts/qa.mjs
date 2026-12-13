@@ -114,6 +114,18 @@ for (const viewport of VIEWPORTS) {
       imageCount: document.querySelectorAll("img").length,
       brokenImages: [...document.querySelectorAll("img")].filter((img) => img.complete && img.naturalWidth === 0).length,
       heroTitle: document.querySelector(".hero__title")?.textContent?.trim().slice(0, 60) ?? null,
+      // A page can reserve space and paint nothing: that is invisible content,
+      // and it passed this gate until a full-page capture exposed it.
+      hiddenSections: [...document.querySelectorAll("section, footer")]
+        .filter((section) => {
+          const rect = section.getBoundingClientRect();
+          const style = getComputedStyle(section);
+          return rect.height > 100 && (Number(style.opacity) === 0 || style.visibility === "hidden");
+        })
+        .map((section) => section.id || section.className.split(" ")[0]),
+      revealedHidden: [...document.querySelectorAll(".reveal")].filter(
+        (node) => Number(getComputedStyle(node).opacity) === 0,
+      ).length,
     };
   });
 
@@ -121,6 +133,10 @@ for (const viewport of VIEWPORTS) {
     fail(`${viewport.name}: horizontal overflow of ${metrics.horizontalOverflow}px (${metrics.overflowing.join(", ")})`);
   }
   if (metrics.hasErrorState) fail(`${viewport.name}: an error state is visible`);
+  if (metrics.hiddenSections.length)
+    fail(`${viewport.name}: ${metrics.hiddenSections.length} section(s) painted at zero opacity (${metrics.hiddenSections.join(", ")})`);
+  if (metrics.revealedHidden > 0)
+    fail(`${viewport.name}: ${metrics.revealedHidden} reveal element(s) still hidden after scrolling`);
   if (metrics.brokenImages > 0) fail(`${viewport.name}: ${metrics.brokenImages} broken image(s)`);
   if (consoleErrors.length) fail(`${viewport.name}: console errors: ${consoleErrors.slice(0, 3).join(" | ")}`);
 
@@ -275,7 +291,7 @@ fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2))
 console.log("\n---- summary ----");
 for (const entry of report.viewports) {
   console.log(
-    `${entry.name.padEnd(10)} overflow=${String(entry.horizontalOverflow).padStart(3)}px  cards=${entry.cardCount}  map=${entry.mapRendered}  images=${entry.imageCount}`,
+    `${entry.name.padEnd(10)} overflow=${String(entry.horizontalOverflow).padStart(3)}px  cards=${entry.cardCount}  map=${entry.mapRendered}  images=${entry.imageCount}  hidden=${entry.hiddenSections?.length ?? 0}`,
   );
 }
 console.log(`failures: ${report.failures.length}`);

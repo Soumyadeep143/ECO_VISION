@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-13T13:24:39.630Z",
+  "startedAt": "2026-12-13T13:28:15.159Z",
   "viewports": [
     {
       "name": "360x800",
@@ -75,24 +75,6 @@
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1440x900.png"
     },
     {
-      "name": "1920x1080",
-      "width": 1920,
-      "height": 1080,
-      "mobile": false,
-      "scrollWidth": 1920,
-      "clientWidth": 1920,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png"
-    },
-    {
       "name": "320x568",
       "width": 320,
       "height": 568,
@@ -165,24 +147,6 @@
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-600x960.png"
     },
     {
-      "name": "390x844",
-      "width": 390,
-      "height": 844,
-      "mobile": true,
-      "scrollWidth": 390,
-      "clientWidth": 390,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "consoleErrors": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png"
-    },
-    {
       "name": "1366x768",
       "width": 1366,
       "height": 768,
@@ -201,6 +165,46 @@
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png"
     },
     {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png"
+    },
+    {
+      "name": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "mobile": false,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "consoleErrors": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png"
+    },
+    {
       "name": "1024x768",
       "width": 1024,
       "height": 768,
@@ -215,6 +219,8 @@
       "imageCount": 6,
       "brokenImages": 0,
       "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
       "consoleErrors": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1024x768.png"
     }
@@ -466,6 +472,6 @@
     }
   ],
   "failures": [],
-  "finishedAt": "2026-12-13T13:24:47.085Z",
+  "finishedAt": "2026-12-13T13:28:22.524Z",
   "ok": true
 }
