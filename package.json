@@ -19,5 +19,8 @@
   "homepage": "https://github.com/Soumyadeep143/ECO_VISION#readme",
   "dependencies": {
     "playwright": "^1.66.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1"
   }
 }

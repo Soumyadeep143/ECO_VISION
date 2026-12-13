@@ -72,6 +72,17 @@ $ node scripts/touch.mjs http://127.0.0.1:4173
 
 Every button, select, slider, combobox option and non-inline link is at least 44x44. Inline links inside a sentence are exempt and reported separately.
 
+## 6. Accessibility scan (axe-core, full WCAG 2.x A/AA + 2.2 AA)
+
+```
+$ node scripts/a11y.mjs http://127.0.0.1:4173
+== 390x844: 0 violation type(s)
+== 1366x900: 0 violation type(s)
+blocking (serious/critical) violations: 0
+```
+
+This is the full rule set rather than the subset Lighthouse runs. It does not replace a screen-reader walkthrough, which has not been done.
+
 ## What this does not prove
 
 - Nothing here is measured against the live URL: the frontend deploy is blocked.
