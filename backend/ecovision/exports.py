@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from io import BytesIO
+
+import pandas as pd
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -27,6 +29,22 @@ GRID = "#DCE5DF"
 
 def _timestamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def compare_csv_bytes(
+    indicator: str, countries: list[str], start: int | None, end: int | None
+) -> tuple[bytes, str]:
+    """One row per year, one column per country, built from the same compare data
+    the interface shows so the file and the screen cannot disagree."""
+    dataset = get_dataset()
+    payload = dataset.compare(indicator, countries, start, end)
+    frame = pd.DataFrame({"year": payload["years"]})
+    for row in payload["countries"]:
+        frame[row["country"]] = row["values"]
+    buffer = BytesIO()
+    frame.to_csv(buffer, index=False)
+    span = f"_{start}-{end}" if start and end else ""
+    return buffer.getvalue(), f"ecovision_compare_{indicator}{span}.csv"
 
 
 def csv_bytes(country: str, indicators: list[str], start: int | None, end: int | None) -> tuple[bytes, str]:

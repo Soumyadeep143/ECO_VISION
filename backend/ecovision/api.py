@@ -296,6 +296,48 @@ def ai_summary():
     )
 
 
+MAX_COMPARE_COUNTRIES = 4
+
+
+@bp.get("/compare")
+def compare():
+    indicator = _indicator_list(request.args.getlist("indicator"))[0]
+    countries = request.args.getlist("country")
+    if not countries:
+        raise ValueError("At least two countries are required to compare")
+    if len(countries) < 2:
+        raise ValueError("At least two countries are required to compare")
+    if len(countries) > MAX_COMPARE_COUNTRIES:
+        raise ValueError(f"At most {MAX_COMPARE_COUNTRIES} countries can be compared at once")
+    seen: list[str] = []
+    for name in countries:
+        canonical = _country(name)
+        if canonical not in seen:
+            seen.append(canonical)
+    start = _as_int(request.args.get("start"), "start", minimum=1900, maximum=2100)
+    end = _as_int(request.args.get("end"), "end", minimum=1900, maximum=2100)
+    if start and end and start > end:
+        raise ValueError("start must be before end")
+    payload = get_dataset().compare(indicator, seen, start, end)
+    payload["provenance"] = PROVENANCE
+    payload["requested"] = {"start": start, "end": end, "indicator": indicator, "countries": seen}
+    return jsonify(payload)
+
+
+@bp.get("/export/compare")
+def export_compare():
+    indicator = _indicator_list(request.args.getlist("indicator"))[0]
+    countries = request.args.getlist("country")
+    if len(countries) < 2:
+        raise ValueError("At least two countries are required to compare")
+    if len(countries) > MAX_COMPARE_COUNTRIES:
+        raise ValueError(f"At most {MAX_COMPARE_COUNTRIES} countries can be compared at once")
+    start = _as_int(request.args.get("start"), "start", minimum=1900, maximum=2100)
+    end = _as_int(request.args.get("end"), "end", minimum=1900, maximum=2100)
+    data, filename = exports.compare_csv_bytes(indicator, countries, start, end)
+    return _download(data, "text/csv; charset=utf-8", filename)
+
+
 @bp.get("/live/air-quality")
 def live_air_quality():
     country = _country(request.args.get("country"))

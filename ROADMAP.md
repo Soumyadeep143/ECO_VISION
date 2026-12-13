@@ -21,7 +21,7 @@ Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFI
 | --- | --- | --- |
 | 1 | Rate limiting on the public API | NOT STARTED |
 | 2 | Shareable URL that encodes the current selection | NOT STARTED |
-| 3 | Multi-country comparison on one chart | NOT STARTED |
+| 3 | Multi-country comparison on one chart | VERIFIED (local build) | `/api/compare` and `/api/export/compare` behind it; 5 new backend tests (24 passing); harness step adds a third country, switches the indicator and checks the export link. Not on the live URL yet. |
 | 4 | Accessibility audit with a screen reader, not only Lighthouse | NOT STARTED |
 | 5 | CI job running pytest + the Playwright harness on every push | NOT STARTED |
 

@@ -1,5 +1,6 @@
 import type {
   AiSummary,
+  CompareResponse,
   AnalyzeResponse,
   GlobalSnapshot,
   InsightsResponse,
@@ -112,6 +113,18 @@ export const getSeries = (country: string, indicators: string[], start: number, 
 
 export const getGlobal = (indicator: string, year: number) =>
   request<GlobalSnapshot>(`/api/global${query({ indicator, year })}`);
+
+export const getCompare = (indicator: string, countries: string[], start: number, end: number) => {
+  const search = new URLSearchParams({ indicator, start: String(start), end: String(end) });
+  countries.forEach((country) => search.append("country", country));
+  return request<CompareResponse>(`/api/compare?${search.toString()}`);
+};
+
+export const compareExportUrl = (indicator: string, countries: string[], start: number, end: number) => {
+  const search = new URLSearchParams({ indicator, start: String(start), end: String(end) });
+  countries.forEach((country) => search.append("country", country));
+  return `${API_BASE}/api/export/compare?${search.toString()}`;
+};
 
 export const getRank = (indicator: string, year: number, continent: string | null, limit = 12) =>
   request<RankResponse>(`/api/rank${query({ indicator, year, continent, limit })}`);

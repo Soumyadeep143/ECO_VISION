@@ -9,6 +9,7 @@ import { RankingPanel } from "./components/RankingPanel";
 import { LivePanel } from "./components/LivePanel";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ExportBar } from "./components/ExportBar";
+import { ComparePanel } from "./components/ComparePanel";
 import { FieldNotes } from "./components/FieldNotes";
 import { Method } from "./components/Method";
 import { Footer } from "./components/Footer";
@@ -97,6 +98,9 @@ export default function App() {
   const [snapshot, setSnapshot] = useState<GlobalSnapshot | null>(null);
   const [snapshotState, setSnapshotState] = useState<LoadState>("idle");
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
+
+  const [compareCountries, setCompareCountries] = useState<string[]>(["India", "China"]);
+  const [compareIndicator, setCompareIndicator] = useState<string>("co2_pcap_cons");
 
   const [continent, setContinent] = useState<string | null>(null);
   const [order, setOrder] = useState<"desc" | "asc">("desc");
@@ -430,9 +434,30 @@ export default function App() {
               </div>
             </section>
 
-            <section className="section" id="model" aria-labelledby="model-heading">
+            <section className="section" id="compare" aria-labelledby="compare-heading">
               <SectionHead
                 index="04"
+                eyebrow="Compare"
+                title="One indicator, several countries"
+                hint="The same indicator across up to four countries on the dataset's own year axis. A country missing a year shows a gap, not a borrowed value."
+                id="compare-heading"
+              />
+              <Reveal className="card">
+                <ComparePanel
+                  meta={meta}
+                  countries={compareCountries}
+                  onCountries={setCompareCountries}
+                  indicator={compareIndicator}
+                  onIndicator={setCompareIndicator}
+                  start={range.start}
+                  end={range.end}
+                />
+              </Reveal>
+            </section>
+
+            <section className="section" id="model" aria-labelledby="model-heading">
+              <SectionHead
+                index="05"
                 eyebrow="Model"
                 title="Backtest, then forecast"
                 hint="The last years of the series are held out, the model is scored on them, then refit on everything to project forward. Accuracy numbers always describe unseen years."
@@ -449,7 +474,7 @@ export default function App() {
 
             <section className="section" id="reading" aria-labelledby="reading-heading">
               <SectionHead
-                index="05"
+                index="06"
                 eyebrow="Reading"
                 title="What the numbers say"
                 hint="Arithmetic over the selected rows, reproducible from the data, with a downloadable copy of the same figures."
@@ -530,7 +555,7 @@ export default function App() {
 
             <section className="section" id="method" aria-labelledby="method-heading">
               <SectionHead
-                index="06"
+                index="07"
                 eyebrow="Method"
                 title="Provenance and limits"
                 hint="What this dashboard can and cannot tell you, stated where it can be checked."

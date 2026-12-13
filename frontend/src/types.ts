@@ -50,6 +50,27 @@ export interface SeriesResponse {
   provenance: { name: string; file: string; coverage: string; note: string };
 }
 
+export interface CompareCountry {
+  country: string;
+  continent: string | null;
+  values: (number | null)[];
+  observations: number;
+  sufficient: boolean;
+  first: { year: number; value: number } | null;
+  latest: { year: number; value: number } | null;
+  change: { absolute: number; percent: number | null; from_year: number; to_year: number } | null;
+}
+
+export interface CompareResponse {
+  indicator: string;
+  indicator_label: string;
+  group: string;
+  unit: string | null;
+  years: number[];
+  countries: CompareCountry[];
+  provenance: { name: string; file: string; coverage: string; note: string };
+}
+
 export interface GlobalSnapshot {
   indicator: string;
   year: number;

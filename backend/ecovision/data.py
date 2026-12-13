@@ -157,6 +157,75 @@ class Dataset:
             "counts": {key: int(frame[key].notna().sum()) for key in indicators},
         }
 
+    def compare(
+        self,
+        indicator: str,
+        countries: list[str],
+        start: int | None = None,
+        end: int | None = None,
+    ) -> dict[str, Any]:
+        """One indicator across several countries, aligned on the same years.
+
+        The years come from the dataset itself, so a comparison never invents a
+        row for a year the data does not cover, and a country that is missing a
+        year keeps a null there rather than being shifted to a neighbour.
+        """
+        if indicator not in INDICATORS:
+            raise ValueError(f"Unknown indicator '{indicator}'")
+
+        years = sorted({int(year) for year in self.frame["year"].dropna().unique()})
+        if start is not None:
+            years = [year for year in years if year >= start]
+        if end is not None:
+            years = [year for year in years if year <= end]
+
+        rows: list[dict[str, Any]] = []
+        for name in countries:
+            frame = self.country_frame(name)
+            if frame is None:
+                raise ValueError(f"Unknown country '{name}'")
+            canonical = self.resolve_country(name)
+            window = frame[frame["year"].isin(years)]
+            by_year = {
+                int(row["year"]): (None if pd.isna(row[indicator]) else float(row[indicator]))
+                for _, row in window.iterrows()
+            }
+            values = [by_year.get(year) for year in years]
+            pairs = [(year, value) for year, value in zip(years, values) if value is not None]
+            first = {"year": pairs[0][0], "value": pairs[0][1]} if pairs else None
+            latest = {"year": pairs[-1][0], "value": pairs[-1][1]} if pairs else None
+            change = None
+            if first and latest and first["year"] != latest["year"]:
+                delta = latest["value"] - first["value"]
+                change = {
+                    "absolute": delta,
+                    "percent": (delta / abs(first["value"]) * 100) if abs(first["value"]) > 1e-12 else None,
+                    "from_year": first["year"],
+                    "to_year": latest["year"],
+                }
+            rows.append(
+                {
+                    "country": canonical,
+                    "continent": window["continent"].iloc[0] if len(window) else None,
+                    "values": values,
+                    "observations": len(pairs),
+                    # Fewer than three points is not a trend; the UI says so.
+                    "sufficient": len(pairs) >= 3,
+                    "first": first,
+                    "latest": latest,
+                    "change": change,
+                }
+            )
+
+        return {
+            "indicator": indicator,
+            "indicator_label": INDICATORS[indicator]["label"],
+            "group": INDICATORS[indicator]["group"],
+            "unit": INDICATORS[indicator].get("unit") or None,
+            "years": years,
+            "countries": rows,
+        }
+
     def snapshot(self, indicator: str, year: int) -> dict[str, Any]:
         frame = self.frame[self.frame["year"] == year]
         rows = []

@@ -332,6 +332,34 @@ if (!SKIP_WORKFLOW) {
     await page.waitForTimeout(500);
   });
 
+  await step("compare countries and switch the compared indicator", async () => {
+    await page.locator("#compare").scrollIntoViewIfNeeded();
+    await page.waitForSelector(".compare__chart", { timeout: 45000 });
+    const before = await page.locator(".compare__chip").count();
+    if (before < 2) throw new Error(`expected two countries seeded in the comparison, found ${before}`);
+    await page.selectOption("#compare-add", "Kenya");
+    await page.waitForFunction((n) => document.querySelectorAll(".compare__chip").length === n + 1, before, {
+      timeout: 20000,
+    });
+    await page.selectOption("#compare-indicator", "life_expectancy");
+    await page.waitForFunction(
+      () => /Life expectancy/.test(document.querySelector(".compare__foot")?.textContent ?? ""),
+      { timeout: 30000 },
+    );
+    const rows = await page.locator("#compare .table tbody tr").count();
+    if (rows < 3) throw new Error(`comparison table shows ${rows} rows for 3 countries`);
+    const href = await page.locator(".compare__foot a").getAttribute("href");
+    const parsed = new URL(href ?? "");
+    const carried = parsed.searchParams.getAll("country");
+    if (parsed.pathname !== "/api/export/compare") throw new Error(`export link points at ${parsed.pathname}`);
+    if (carried.length !== 3 || !carried.includes("Kenya")) {
+      throw new Error(`export link carries ${JSON.stringify(carried)}`);
+    }
+    if (parsed.searchParams.get("indicator") !== "life_expectancy") {
+      throw new Error("export link does not carry the compared indicator");
+    }
+  });
+
   await step("run the backtest and forecast", async () => {
     await page.locator("#model").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: /Run backtest/i }).click();

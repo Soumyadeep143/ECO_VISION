@@ -239,3 +239,46 @@ def test_unknown_route_returns_json_404(client):
     response = client.get("/api/does-not-exist")
     assert response.status_code == 404
     assert response.get_json()["status"] == 404
+
+def test_compare_two_countries(client):
+    body = client.get(
+        "/api/compare?indicator=co2_pcap_cons&country=India&country=Brazil&start=2000&end=2018"
+    ).get_json()
+    assert body["indicator"] == "co2_pcap_cons"
+    assert body["unit"] is None
+    assert len(body["countries"]) == 2
+    assert body["years"][0] == 2000 and body["years"][-1] == 2018
+    india = next(row for row in body["countries"] if row["country"] == "India")
+    brazil = next(row for row in body["countries"] if row["country"] == "Brazil")
+    assert len(india["values"]) == len(body["years"]) == len(brazil["values"])
+    assert india["observations"] > 5
+    assert india["latest"] and india["first"]
+    assert india["change"]["to_year"] == india["latest"]["year"]
+    assert body["provenance"]["file"].endswith(".csv")
+
+
+def test_compare_requires_two_countries(client):
+    assert client.get("/api/compare?indicator=co2_pcap_cons&country=India").status_code == 400
+
+
+def test_compare_rejects_more_than_four(client):
+    query = "&".join(f"country={name}" for name in ["India", "Brazil", "Kenya", "Germany", "Japan"])
+    response = client.get(f"/api/compare?indicator=co2_pcap_cons&{query}")
+    assert response.status_code == 400
+    assert "At most 4" in response.get_json()["error"]
+
+
+def test_compare_rejects_unknown_country(client):
+    response = client.get("/api/compare?indicator=co2_pcap_cons&country=India&country=Atlantis")
+    assert response.status_code == 400
+
+
+def test_compare_csv_matches_the_interface_data(client):
+    response = client.get("/api/export/compare?indicator=co2_pcap_cons&country=India&country=Brazil&start=2015&end=2018")
+    assert response.status_code == 200
+    lines = response.data.decode().splitlines()
+    assert lines[0] == "year,India,Brazil"
+    assert len(lines) == 5
+    api = client.get("/api/compare?indicator=co2_pcap_cons&country=India&country=Brazil&start=2015&end=2018").get_json()
+    india = next(row for row in api["countries"] if row["country"] == "India")
+    assert lines[1].split(",")[1] == str(india["values"][0])
