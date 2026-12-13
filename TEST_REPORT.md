@@ -53,12 +53,14 @@ The workflow asserts real values, not just that something rendered: hero counter
 
 Run with `lighthouse@12` against the local preview of the committed build, default mobile emulation and desktop preset. JSON saved in `docs/qa/lh-mobile.json` and `docs/qa/lh-desktop.json`.
 
-| Preset | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+| Preset | Performance (indicative) | Accessibility | Best practices | SEO | LCP (indicative) | TBT (indicative) | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mobile | 99 | 100 | 100 | 100 | 2.0 s | 20 ms | 0 |
 | Desktop | 100 | 100 | 100 | 100 | 0.4 s | 50 ms | 0.001 |
 
-These are local numbers: no CDN, no compression, no network latency. Treat them as a floor, not a forecast of the live URL. Before the fixes in `2e617f4` the same run was mobile 86 / desktop 97 with CLS 0.101; the causes were the display font swapping (headline reflow moving the hero globe), recharts parsing during first paint, and small-label contrast.
+These are local numbers: no CDN, no compression, no network latency. Treat them as a floor, not a forecast of the live URL.
+
+Host caveat, and it matters: every timing figure here was recorded on one single-CPU sandbox (nproc 1, load around 1.7, software WebGL through SwiftShader, no GPU). On that host the same unchanged URL has produced TBT 17,610 ms in one run and 148 ms in another, so the Performance score, LCP and TBT above are indicative only and not reproducible. Accessibility, best practices and SEO are audit outcomes rather than timing measurements, so they stand. What survives a slow host is a before/after pair recorded with the same recorder on the same box, which is what the next paragraph is. Before the fixes in `2e617f4` the same run was mobile 86 / desktop 97 with CLS 0.101; the causes were the display font swapping (headline reflow moving the hero globe), recharts parsing during first paint, and small-label contrast.
 
 ## 5. Touch targets
 

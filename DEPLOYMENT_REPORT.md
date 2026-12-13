@@ -48,7 +48,7 @@ No manual deploy was spent, and no paid tier was enabled.
 The live frontend is `1699100`. Everything below is committed and verified locally but not in production, because no deployment has been created for any later commit:
 
 - Content that is painted rather than hidden behind an entrance animation (the 1024x768 blank-page defect), and a harness that fails when a section reserves space and paints nothing.
-- Real counts on first paint; CLS 0.101 to 0; TBT 500 ms to 20 ms; accessibility and SEO fixes; robots.txt and sitemap.xml.
+- Real counts on first paint; CLS 0.101 to 0; a large TBT drop (both are same-host before/after pairs on a single-CPU sandbox - the CLS delta is a real finding, the absolute TBT values are not reproducible); accessibility and SEO fixes; robots.txt and sitemap.xml.
 - 44 px touch targets everywhere.
 - The stale air-quality panel with its Stale badge (the API half is live; the badge is not).
 - Drawer and filter-sheet stacking fix, cold-start notice, 12-viewport evidence.
