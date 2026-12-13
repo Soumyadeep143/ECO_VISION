@@ -1,0 +1,48 @@
+# Deployment report — EcoVision
+
+## Where it runs
+
+| Piece | Host | Identity | Build |
+| --- | --- | --- | --- |
+| Frontend | Vercel | project `ecovision`, id `prj_49z6rcmXU6I4uyEaJeBU13CdtDI8` | `npm run build` → `dist`, framework preset vite |
+| API | Render | service `ecovision-api`, Docker, gunicorn | `backend/Dockerfile` (or the service's start command) |
+
+Production URLs:
+
+- https://ecovision-soumyadeep143s-projects.vercel.app (primary, in `vercel.json` targets)
+- https://ecovision-soumyadeep.vercel.app (alias)
+- https://ecovision-api-kur0.onrender.com (API)
+
+## Environment variables
+
+| Name | Where | Required | Purpose |
+| --- | --- | --- | --- |
+| `VITE_API_BASE_URL` | Vercel | yes | Absolute API origin baked into the bundle |
+| `GEMINI_API_KEY` | Render | no | Enables the AI narrative; absent, so the panel says so |
+| `GEMINI_MODEL` | Render | no | Defaults to `gemini-2.5-flash` |
+| `ALLOWED_ORIGINS` | Render | no | Defaults to `*` for this credential-free API |
+| `DATASET_PATH` | Render | no | Overrides the bundled CSV path |
+| `LIVE_CACHE_TTL_SECONDS`, `LIVE_HTTP_TIMEOUT` | Render | no | 900 s cache, 8 s upstream timeout |
+
+## Deploy evidence
+
+- API: deployed by Render from the push. `/api/health` returns `{"status":"ok","service":"ecovision-api","version":"2.1.0",...}` and `/api/meta` returns `api_version: "2.1.0"` with `model_requirements` and per-indicator `unit`/`unit_note`. That is commit `690233e` or later, live.
+- Frontend: the Vercel API lists deployments up to `1699100` (18:48 IST). Four later pushes (`06f098f`, `0bff1aa`, `a3038c9`, `2e617f4`) created **no deployment record**. The live bundle is still `assets/index-BCP97k5M.js` while the committed build is `assets/index-B-b4jZZ6.js`.
+
+## Status of the frontend deploy: BLOCKED
+
+Two candidate causes, and what was checked for each:
+
+1. **Account deployment allowance.** Reported exhausted by the coordinating agent, reset 2026-12-14 18:46 IST. Consistent with deployments stopping at 18:48, but a sibling project deployed at ~19:04, so it is not a clean explanation.
+2. **Git integration not creating deployments for this project.** The project's `link` is present and correct (`type: github`, repo `ECO_VISION`, `productionBranch: main`). The repository has no per-repo webhook, which is expected when Vercel's GitHub App is installed at account level, so that check is inconclusive.
+
+What is needed next, in order:
+
+1. After the allowance resets, push an empty commit and confirm a deployment appears for this project.
+2. If none appears, reconnect the Git integration for `ecovision` in the Vercel dashboard (sibling projects hit the same symptom and needed this or an API-triggered deploy).
+
+No manual deploy was spent, and no paid tier was enabled.
+
+## Recovery
+
+The frontend is static; the previous build stays live and serving while a new one is blocked, so the public URL never breaks. The API is stateless apart from the CSV in the image and the in-process live cache, so a Render restart costs one cold start and nothing else.

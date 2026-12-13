@@ -169,3 +169,25 @@ frontend/
 ## Licence
 
 MIT.
+
+## Design, quality gates and reports
+
+The dashboard was rebuilt as an environmental intelligence product: a design
+system with light and dark skins, self-hosted fonts, real imagery with credits,
+a mobile-first layout (drawer navigation, filter sheet, stacked tables), a
+choropleth with a readable legend, and a Method section that states provenance
+and limits from the API rather than from memory.
+
+```bash
+cd frontend && npm run build
+node scripts/qa.mjs http://127.0.0.1:4173      # 12 viewports + 9 workflows
+cd backend && python3 -m pytest -q             # 18 tests
+```
+
+The harness fails on horizontal overflow, on a section that reserves space but
+paints nothing, on console errors, on broken images, and on any workflow step
+whose numbers do not match the API.
+
+Reports live at the repository root: PRODUCTION_AUDIT.md, API_INVENTORY.md,
+RESPONSIVE_TEST_REPORT.md, TEST_REPORT.md, DEPLOYMENT_REPORT.md,
+PRODUCT_REQUIREMENTS.md, ARCHITECTURE.md, SECURITY_REVIEW.md, ROADMAP.md.

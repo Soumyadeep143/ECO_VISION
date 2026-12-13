@@ -1,0 +1,34 @@
+# Roadmap — EcoVision
+
+Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFIED.
+
+## P0 — correctness and honesty
+
+| # | Item | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Dataset date range prominent; historical vs forecast distinguished | IMPLEMENTING | Hero states 1998–2018 and that nothing after it is observed; the model chart caption names the last observed year and labels the rest a projection |
+| 2 | Source, methodology, units, missing-data handling inspectable | IMPLEMENTING | Method section reads `/api/meta`; units are `null` with a note because the file documents none |
+| 3 | Insufficient data shown instead of a misleading chart | VERIFIED | Stat card refuses a trend line below 3 observations; API refuses a model below 8 |
+| 4 | Backtest methodology and model limits explained | VERIFIED | Method lists models, extrapolation capability and threshold; model panel carries API caveats |
+| 5 | Never imply historical data is current condition | VERIFIED | Live card labelled present-day; dataset labelled historical in hero, method, footer |
+| 6 | Every displayed metric traces to the dataset or API | VERIFIED | Harness asserts hero counters vs `/api/meta` and the stat card vs `/api/series` |
+| 7 | Twelve viewports, no overflow, no invisible sections | VERIFIED (local build) | 12/12 in `docs/qa/report.json`; re-run against the live URL once deployed |
+| 8 | Frontend deployed with the above | BLOCKED | No Vercel deployment for four pushes; see DEPLOYMENT_REPORT.md |
+
+## P1 — product quality
+
+| # | Item | Status |
+| --- | --- | --- |
+| 1 | Rate limiting on the public API | NOT STARTED |
+| 2 | Shareable URL that encodes the current selection | NOT STARTED |
+| 3 | Multi-country comparison on one chart | NOT STARTED |
+| 4 | Accessibility audit with a screen reader, not only Lighthouse | NOT STARTED |
+| 5 | CI job running pytest + the Playwright harness on every push | NOT STARTED |
+
+## P2 — scope beyond the current product
+
+| # | Item | Status |
+| --- | --- | --- |
+| 1 | Additional datasets with per-dataset provenance and units | NOT STARTED |
+| 2 | User accounts and saved views (would need a database and auth) | NOT STARTED |
+| 3 | Time-series anomaly detection with stated false-positive rates | NOT STARTED |

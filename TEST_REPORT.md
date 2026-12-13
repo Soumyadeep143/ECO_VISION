@@ -1,0 +1,67 @@
+# Test report — EcoVision
+
+Run on 13 December 2026 against commit `2e617f4`. Every command below was executed; the output is quoted from the run, not summarised from memory.
+
+## 1. Backend suite
+
+```
+$ cd backend && python3 -m pytest -q
+..................                                                       [100%]
+18 passed in 2.07s
+```
+
+Covers the health contract, the meta contract, series validation, unknown routes, exports and the model endpoints. The health test asserts against `config.APP_VERSION` rather than a literal, so a version bump cannot silently drift.
+
+## 2. Frontend build
+
+```
+$ npm run build      # tsc --noEmit && vite build
+dist/assets/index-*.css             36.9 kB │ gzip:   8.0 kB
+dist/assets/TrendChart-*.js          2.4 kB │ gzip:   1.3 kB
+dist/assets/PredictionPanel-*.js    31.1 kB │ gzip:   8.7 kB
+dist/assets/WorldMap-*.js          133.4 kB │ gzip:  50.5 kB
+dist/assets/index-*.js             196.8 kB │ gzip:  61.9 kB
+dist/assets/useReducedMotion-*.js  394.0 kB │ gzip: 107.5 kB  (recharts, loaded on demand)
+```
+
+TypeScript is part of the build; a type error fails it.
+
+## 3. Browser harness
+
+```
+$ node scripts/qa.mjs http://127.0.0.1:4173
+failures: 0        # 12 viewports
+```
+
+Workflow suite (desktop, then a mobile pass):
+
+| Step | Result |
+| --- | --- |
+| hero counters match the API at rest | PASS |
+| search a country and load it | PASS |
+| stat card value matches the series API | PASS |
+| toggle a second indicator | PASS |
+| select a country from the ranking | PASS |
+| select a country from the map | PASS |
+| run the backtest and forecast | PASS |
+| open the mobile filter sheet | PASS |
+| open the section drawer | PASS |
+
+The workflow asserts real values, not just that something rendered: hero counters equal `/api/meta` both immediately after load and at rest, and the first stat card equals the last recorded value from `/api/series` for the selected country.
+
+## 4. Lighthouse
+
+Run with `lighthouse@12` against the local preview of the committed build, default mobile emulation and desktop preset. JSON saved in `docs/qa/lh-mobile.json` and `docs/qa/lh-desktop.json`.
+
+| Preset | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mobile | 99 | 100 | 100 | 100 | 2.0 s | 20 ms | 0 |
+| Desktop | 100 | 100 | 100 | 100 | 0.4 s | 50 ms | 0.001 |
+
+These are local numbers: no CDN, no compression, no network latency. Treat them as a floor, not a forecast of the live URL. Before the fixes in `2e617f4` the same run was mobile 86 / desktop 97 with CLS 0.101; the causes were the display font swapping (headline reflow moving the hero globe), recharts parsing during first paint, and small-label contrast.
+
+## What this does not prove
+
+- Nothing here is measured against the live URL: the frontend deploy is blocked.
+- No load testing, no multi-user concurrency, no penetration test.
+- The AI narrative path is untested end to end because the deployment has no `GEMINI_API_KEY`.

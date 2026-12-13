@@ -1,0 +1,54 @@
+# Production audit — EcoVision
+
+Audited 13 December 2026 against commit `2e617f4`. Tags: PASS, FAIL, MISSING, BLOCKED, NOT APPLICABLE.
+
+## Stack
+
+| Layer | What it is | Tag |
+| --- | --- | --- |
+| Frontend | React 18 + TypeScript, Vite 5, single route (no router), CSS custom properties, recharts, d3-geo + topojson | PASS |
+| Backend | Flask 3 application factory, blueprint mounted at `/api`, gunicorn in production | PASS |
+| Data store | One CSV shipped inside the API image (4,599 rows, 219 countries, 13 indicators, 1998–2018). No database. | PASS (by design) |
+| External APIs | Open-Meteo air quality (live, no key). Google Gemini (optional, key absent on this deployment). | PASS / BLOCKED (Gemini) |
+| Auth | None. The API is public, read-only and credential-free. | NOT APPLICABLE |
+| Background jobs | None. Exports are generated per request; live readings are cached in process for 15 minutes. | NOT APPLICABLE |
+| Deployment | Vercel (frontend, Git-linked), Render (API, Docker, Git-linked) | PASS / BLOCKED (frontend deploy, see below) |
+| Tests | 18 pytest tests, 1 Playwright harness (12 viewports, 9 workflows) | PASS |
+
+## Routes, verified by enumerating the running app
+
+```
+GET  /api/health              GET  /api/meta
+GET  /api/series              GET  /api/global
+GET  /api/rank                GET  /api/live/air-quality
+POST /api/analyze             POST /api/insights
+POST /api/ai-summary          GET  /api/export/csv|json|png|pdf
+GET  /                        GET  /<path:path>   (SPA fallback, /api excluded)
+```
+
+Every route above was called during this work. A button in the UI plus a function in `api.ts` was not treated as evidence that an endpoint exists.
+
+## Findings
+
+| Area | Finding | Tag |
+| --- | --- | --- |
+| Data provenance | The CSV carries no source, publisher or licence metadata. The UI says so rather than attributing the numbers to an agency. | PASS (limitation stated) |
+| Units | No column documents a unit. `/api/meta` returns `unit: null` and a `unit_note` per indicator; stat cards print the note. | PASS |
+| Version strings | `/api/meta` reported 2.0.0 while `/api/health` reported 2.0.1. Both now read `config.APP_VERSION` (2.1.0). | PASS (fixed) |
+| Request validation | Indicator count (max 4), unknown country, start/end bounds, non-numeric years and start>end are all rejected with a JSON error. | PASS |
+| Error handling | Every failure returns JSON with `error`, `field`, `status`. The UI has explicit loading, empty and error states per panel. | PASS |
+| Timeouts | The API has none on its outbound live call beyond `LIVE_HTTP_TIMEOUT` (8s). The client times out at 75s and retries once on a network failure. | PASS |
+| Rate limiting | None on the public API. A single client can drive `/api/export/pdf` in a loop. | MISSING |
+| CORS | `ALLOWED_ORIGINS` defaults to `*`; this is documented as deliberate for a credential-free public API. | PASS (documented) |
+| Cold start | The Render free instance sleeps after 15 minutes and takes about a minute to wake. The UI names this after 4 seconds with a live counter. | PASS |
+| Entry animations | Sections were painted at `opacity: 0` until an IntersectionObserver fired, so a full-page capture at 1024×768 showed reserved blank space. Fixed: the entrance animation moves the element and never hides it. | PASS (fixed, `06f098f`) |
+| Responsive | 12 viewports, 0 px horizontal overflow, 0 hidden sections, 0 console errors, 0 broken images. | PASS |
+| Accessibility | Lighthouse 100. Fixed: contrast on small labels, `role="listitem"` on buttons. | PASS |
+| SEO | `/robots.txt` was answered by the SPA fallback (invalid). Real `robots.txt` and `sitemap.xml` added. Lighthouse SEO 100. | PASS (fixed) |
+| Frontend deployment | Four pushes since `1699100` produced no Vercel deployment record. The project's Git link is intact (`productionBranch: main`). | BLOCKED |
+| Gemini narrative | No `GEMINI_API_KEY` on the deployment, so the panel says it is not configured and produces nothing. | BLOCKED (needs a key) |
+| Authentication / multi-user | Not a requirement for a public reference dashboard. | NOT APPLICABLE |
+
+## Traceability
+
+Every displayed number was traced: hero counts are asserted against `/api/meta` on each harness run; the first stat card is asserted against `/api/series`' last recorded value; the map, ranking and chart consume `/api/global`, `/api/rank` and `/api/series` with no client-side arithmetic beyond formatting.
