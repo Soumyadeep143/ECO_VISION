@@ -60,6 +60,18 @@ Run with `lighthouse@12` against the local preview of the committed build, defau
 
 These are local numbers: no CDN, no compression, no network latency. Treat them as a floor, not a forecast of the live URL. Before the fixes in `2e617f4` the same run was mobile 86 / desktop 97 with CLS 0.101; the causes were the display font swapping (headline reflow moving the hero globe), recharts parsing during first paint, and small-label contrast.
 
+## 5. Touch targets
+
+```
+$ node scripts/touch.mjs http://127.0.0.1:4173
+== 320x568: 0 small, 0 clipped
+== 390x844: 0 small, 0 clipped
+== 768x1024: 0 small, 0 clipped
+== 1366x768: 0 small, 0 clipped
+```
+
+Every button, select, slider, combobox option and non-inline link is at least 44x44. Inline links inside a sentence are exempt and reported separately.
+
 ## What this does not prove
 
 - Nothing here is measured against the live URL: the frontend deploy is blocked.

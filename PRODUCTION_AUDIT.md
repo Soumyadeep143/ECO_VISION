@@ -47,6 +47,7 @@ Every route above was called during this work. A button in the UI plus a functio
 | SEO | `/robots.txt` was answered by the SPA fallback (invalid). Real `robots.txt` and `sitemap.xml` added. Lighthouse SEO 100. | PASS (fixed) |
 | Frontend deployment | Four pushes since `1699100` produced no Vercel deployment record. The project's Git link is intact (`productionBranch: main`). | BLOCKED |
 | Gemini narrative | No `GEMINI_API_KEY` on the deployment, so the panel says it is not configured and produces nothing. | BLOCKED (needs a key) |
+| Live air quality | On 13 December at 20:03 IST the deployed API returned `air-quality-api.open-meteo.com returned HTTP 429 (Daily API request limit exceeded. Please try again tomorrow.)` for every country. The call works from a different network, so the quota is tied to the Render egress IP, not to the request. The API now reports the provider's own reason instead of a bare `HTTPError`, the cache matches the upstream hourly refresh (3600 s), and the panel labels the failure `Upstream unavailable` rather than `Live`. | BLOCKED (upstream quota) |
 | Authentication / multi-user | Not a requirement for a public reference dashboard. | NOT APPLICABLE |
 
 ## Traceability

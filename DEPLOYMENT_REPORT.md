@@ -26,7 +26,7 @@ Production URLs:
 
 ## Deploy evidence
 
-- API: deployed by Render from the push. `/api/health` returns `{"status":"ok","service":"ecovision-api","version":"2.1.0",...}` and `/api/meta` returns `api_version: "2.1.0"` with `model_requirements` and per-indicator `unit`/`unit_note`. That is commit `690233e` or later, live.
+- API: deployed by Render from the push, repeatedly. `/api/health` returns `{"status":"ok","service":"ecovision-api","version":"2.1.0",...}` and `/api/meta` returns `api_version: "2.1.0"` with `model_requirements` and per-indicator `unit`/`unit_note`. At 20:04 IST the deployed API began returning the upstream reason for live air quality (`HTTP 429 (Daily API request limit exceeded...)`), which is commit `f73f7ee` live. Render's Git integration is working; Vercel's is the one with no deployments.
 - Frontend: the Vercel API lists deployments up to `1699100` (18:48 IST). Four later pushes (`06f098f`, `0bff1aa`, `a3038c9`, `2e617f4`) created **no deployment record**. The live bundle is still `assets/index-BCP97k5M.js` while the committed build is `assets/index-B-b4jZZ6.js`.
 
 ## Status of the frontend deploy: BLOCKED
