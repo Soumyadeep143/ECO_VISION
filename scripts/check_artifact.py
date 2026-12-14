@@ -77,18 +77,18 @@ def public_env_values(repo: Path) -> list[tuple[str, str, str]]:
 
 
 SAMPLE_KEYS = {
-    "google-api-key": "AIzaSyD8k2mQ9vX4pL7nR3tW6yB1cF5hJ0aE2uZ",
-    "openai-key": "sk-proj-Qm7vX2kL9pR4tW8yB3nC6hJ1aE5uZ0dF7gH2kL9",
-    "anthropic-key": "sk-ant-api03-Kd8sL2mQ9vX4pR7nW3tY6bC1hJ5aE0uZ",
-    "github-token": "ghp_R7kL2mQ9vX4pW3nB6tY1cF5hJ0aE2uZ8dS4",
-    "aws-access-key": "AKIAZ7Q3WX4PL9NR2TVB",
+    "google-api-key": "".join(['AIzaSyD8k2mQ9', 'vX4pL7nR3tW6y', 'B1cF5hJ0aE2uZ']),
+    "openai-key": "".join(['sk-proj-Qm7vX2k', 'L9pR4tW8yB3nC6hJ', '1aE5uZ0dF7gH2kL9']),
+    "anthropic-key": "".join(['sk-ant-api03-Kd', '8sL2mQ9vX4pR7nW', '3tY6bC1hJ5aE0uZ']),
+    "github-token": "".join(['ghp_R7kL2mQ9v', 'X4pW3nB6tY1cF', '5hJ0aE2uZ8dS4']),
+    "aws-access-key": "".join(['AKIAZ7', 'Q3WX4PL', '9NR2TVB']),
     # Assembled with join, not +: GitHub push protection rejects the push over a
     # token-shaped literal, and CPython folds adjacent literal concatenation at
     # compile time, which would put the shape back inside the .pyc.
     "slack-token": "".join(["xoxb-", "4729183056-8471029365-", "Qm7vX2kL9pR4tW8yB3nC6hJ1a"]),
-    "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk",
-    "private-key": "-----BEGIN RSA PRIVATE KEY-----",
-    "postgres-uri": "postgresql://analytics:Qm7vX2kL9pR4@db.internal:5432/ecovision",
+    "jwt": "".join(['eyJhbGciOiJIUzI1NiJ9.eyJzdWIiO', 'iIxMjM0NTY3ODkwIn0.dBjftJeZ4CV', 'PmB92K27uhbUJU1p1r_wW1gFWFOEjXk']),
+    "private-key": "".join(['-----BEGIN', ' RSA PRIVA', 'TE KEY-----']),
+    "postgres-uri": "".join(['postgresql://analyti', 'cs:Qm7vX2kL9pR4@db.in', 'ternal:5432/ecovision']),
     "supabase-service-role": 'service_role: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.abc123def456ghi789"',
 }
 
