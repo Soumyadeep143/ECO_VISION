@@ -92,23 +92,39 @@ export function TrendChart({
               );
             }}
           />
-          {indicators.map((indicator, index) => (
-            <Line
-              key={indicator.key}
-              type="monotone"
-              dataKey={indicator.key}
-              name={indicator.label}
-              stroke={COLORS[index % COLORS.length]}
-              strokeWidth={2}
-              dot={{ r: 2.4, strokeWidth: 0, fill: COLORS[index % COLORS.length] }}
-              activeDot={{ r: 4 }}
-              connectNulls={false}
-              isAnimationActive={!reduced}
-              animationDuration={550}
-            />
-          ))}
+          {indicators.map((indicator, index) => {
+            // A column where most countries never vary cannot carry a trend
+            // line: the line would be an artefact of the file, not a signal in
+            // it. Those are drawn as the recorded points and nothing else.
+            const flagged = indicator.quality?.verdict === "flagged";
+            return (
+              <Line
+                key={indicator.key}
+                type="monotone"
+                dataKey={indicator.key}
+                name={flagged ? `${indicator.label} (points only, flagged)` : indicator.label}
+                stroke={flagged ? "none" : COLORS[index % COLORS.length]}
+                strokeWidth={flagged ? 0 : 2}
+                dot={{ r: flagged ? 3 : 2.4, strokeWidth: 0, fill: COLORS[index % COLORS.length] }}
+                activeDot={{ r: 4 }}
+                connectNulls={false}
+                isAnimationActive={!reduced}
+                animationDuration={550}
+              />
+            );
+          })}
         </LineChart>
       </ResponsiveContainer>
+      {indicators.some((indicator) => indicator.quality?.verdict === "flagged") ? (
+        <p className="chart-note chart-note--strong">
+          {indicators
+            .filter((indicator) => indicator.quality?.verdict === "flagged")
+            .map((indicator) => indicator.label)
+            .join(" and ")}{" "}
+          {indicators.filter((indicator) => indicator.quality?.verdict === "flagged").length === 1 ? "is" : "are"} drawn
+          as recorded points, with no line: {indicators.find((indicator) => indicator.quality?.verdict === "flagged")?.quality?.note}
+        </p>
+      ) : null}
       <p className="chart-note" style={{ marginTop: 8 }}>
         {indexed
           ? "Indexed view: each indicator is set to 100 at its first observed year in the range, so different scales can share one axis."

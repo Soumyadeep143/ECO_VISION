@@ -1785,6 +1785,26 @@ input[type="range"] {
   padding-inline: 16px;
 }
 
+.data-caveat {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--amber, #b8860b);
+  background: var(--surface-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.data-caveat__tag {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
 .protocol {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);

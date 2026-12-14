@@ -10,6 +10,7 @@ import { LivePanel } from "./components/LivePanel";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ExportBar } from "./components/ExportBar";
 import { ComparePanel } from "./components/ComparePanel";
+import { DataCaveat } from "./components/DataCaveat";
 import { FieldNotes } from "./components/FieldNotes";
 import { Method } from "./components/Method";
 import { Footer } from "./components/Footer";
@@ -308,6 +309,8 @@ export default function App() {
                 <StatCards indicators={selectedMeta} series={series} />
               )}
             </section>
+
+            <DataCaveat meta={meta} />
 
             <section className="section" id="trend" aria-labelledby="trend-heading">
               <SectionHead

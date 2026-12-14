@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2], { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.locator(".chip-toggle--more").click();
+await p.waitForTimeout(300);
+await p.getByRole("button", { name: /GDP per capita/i }).first().click();
+await p.waitForTimeout(2500);
+const info = await p.evaluate(() => Array.from(document.querySelectorAll("#trend .recharts-line-curve")).map((el) => ({ stroke: el.getAttribute("stroke"), width: el.getAttribute("stroke-width"), d: (el.getAttribute("d") || "").slice(0, 40) })));
+console.log(JSON.stringify(info, null, 1));
+const dots = await p.locator("#trend .recharts-line-dots circle").count();
+console.log("dot circles:", dots);
+await p.evaluate(() => document.querySelector("#trend").scrollIntoView());
+await p.waitForTimeout(400);
+await p.screenshot({ path: "/tmp/shots/flagged-trend-1366.png" });
+await b.close();
