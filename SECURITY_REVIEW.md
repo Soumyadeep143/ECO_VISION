@@ -54,3 +54,35 @@ than a global quota. A shared store would be needed for that.
    on a token scope, see `ci/README.md`).
 3. Move the rate-limit counters to a shared store if the service is ever scaled
    past one instance.
+
+## Live probe, 14 December 2026
+
+`scripts/security-probe.mjs <site> <api>` checks what an outsider can see, and
+deliberately does not flood the API to trip the limiter: the limit is published in
+`/api/meta` and covered by the backend suite, so proving it by abuse would test
+the host, not the code.
+
+Findings against the live deployment and what was done:
+
+| Check | Result |
+| --- | --- |
+| `http://` redirects to `https://` | pass, 308 with a `https` location |
+| `X-Content-Type-Options`, `Referrer-Policy` | pass on the API; the page relies on the host's defaults |
+| `Strict-Transport-Security` | pass on the page |
+| `Content-Security-Policy` | **was absent**; added in `frontend/vercel.json` |
+| Inline script allowed by hash | added with the policy, pinned to `sha256-KIdsWYed…` |
+| Unlisted origin and CORS | `Access-Control-Allow-Origin: *` for any origin, by design |
+| Unknown path and wrong method | 404 / 405, JSON, no traceback |
+| Credential-shaped values in served JS | none in the scanned chunks |
+| Environment values in `/api/meta` | none; the note names `GEMINI_API_KEY` but carries no value |
+
+The CSP allows `script-src 'self'` plus one pinned hash, because the theme
+bootstrap in `index.html` is inline. A pinned hash drifts the moment that script
+is edited, so the probe recomputes it from the served page and fails if the policy
+does not carry it. Verified locally by serving the built site with the exact
+headers `vercel.json` declares: the full workflow suite passes at 1366x768 and
+390x844 with the policy in force, which it did not before the hash was added.
+
+The wildcard CORS is deliberate and documented in `config.allowed_origins`: the
+API is public, read-only and credential-free, so a wildcard grants a browser
+nothing it could not do with `curl`. An operator narrows it with `ALLOWED_ORIGINS`.
