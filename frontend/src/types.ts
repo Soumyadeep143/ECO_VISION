@@ -1,4 +1,5 @@
 export interface IndicatorMeta {
+  quality?: IndicatorQuality;
   key: string;
   label: string;
   group: string;
@@ -9,6 +10,25 @@ export interface IndicatorMeta {
   min: number | null;
   max: number | null;
   countries: number;
+}
+
+export interface IndicatorQuality {
+  distinct_value_ratio: number;
+  countries_with_history: number;
+  countries_constant: number;
+  share_constant: number;
+  verdict: "usable" | "flagged";
+  note: string | null;
+}
+
+export interface DatasetQuality {
+  empty_cells: number;
+  cells: number;
+  years_covered: number;
+  no_missing_values: boolean;
+  note: string;
+  flagged_indicators: string[];
+  indicators: Record<string, IndicatorQuality>;
 }
 
 export interface DatasetVerification {
@@ -28,6 +48,7 @@ export interface DatasetInfo {
   rows: number;
   country_count: number;
   warnings: string[];
+  quality?: DatasetQuality;
   provenance?: {
     name: string;
     file: string;

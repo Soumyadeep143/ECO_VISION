@@ -385,3 +385,24 @@ def test_provenance_states_what_was_verified_and_what_was_not(client):
     unmatched = {entry["column"] for entry in verification["unmatched"]}
     assert "gdp_per_capita" in unmatched
     assert "unverified" in verification["conclusion"]
+
+
+def test_dataset_quality_block_is_published(client):
+    quality = client.get("/api/meta").get_json()["dataset"]["quality"]
+    assert quality["cells"] == 4599 * 13
+    assert quality["empty_cells"] == 0, "the bundled file has no missing cells; that must be stated, not hidden"
+    assert quality["no_missing_values"] is True
+    assert "any completion happened before the file arrived" in quality["note"]
+    assert set(quality["flagged_indicators"]) == {"gdp_per_capita", "pv_est"}
+
+
+def test_flagged_indicators_say_why(client):
+    meta = client.get("/api/meta").get_json()
+    for entry in meta["indicators"]:
+        quality = entry["quality"]
+        assert quality["verdict"] in {"usable", "flagged"}
+        if quality["verdict"] == "flagged":
+            assert quality["share_constant"] >= 0.3 or quality["distinct_value_ratio"] <= 0.5
+            assert quality["note"] and "artefact" in quality["note"]
+        else:
+            assert quality["note"] is None

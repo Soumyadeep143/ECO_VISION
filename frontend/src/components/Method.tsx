@@ -24,6 +24,35 @@ export function Method({ meta }: { meta: Meta }) {
           </li>
           <li>Country names are matched to the 110m basemap where possible; the rest are listed, not hidden.</li>
         </ul>
+        {meta.dataset.quality ? (
+          <>
+            <h4 className="method__title" style={{ fontSize: 14, marginTop: 14 }}>
+              What the file itself looks like
+            </h4>
+            <p className="method__text">
+              {meta.dataset.quality.empty_cells === 0
+                ? `The file contains no missing cells: 0 of ${meta.dataset.quality.cells.toLocaleString("en-US")} values are empty across ${meta.dataset.quality.years_covered} years. Gaps are drawn wherever they exist, but with this dataset none exist, so any completion happened before the file arrived.`
+                : `${meta.dataset.quality.empty_cells.toLocaleString("en-US")} of ${meta.dataset.quality.cells.toLocaleString("en-US")} values are empty; they are drawn as gaps and never filled in.`}
+            </p>
+            {meta.dataset.quality.flagged_indicators.length ? (
+              <ul className="method__list">
+                {meta.dataset.quality.flagged_indicators.map((key) => {
+                  const entry = meta.dataset.quality?.indicators[key];
+                  const label = meta.indicators.find((indicator) => indicator.key === key)?.label ?? key;
+                  return (
+                    <li key={key}>
+                      <strong>{label}</strong> is flagged and marked in the indicator list:{" "}
+                      {entry
+                        ? `${entry.countries_constant} of ${entry.countries_with_history} countries report one value for every year they cover, so a trend line from it would be an artefact.`
+                        : "its values repeat too heavily to support a trend."}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </>
+        ) : null}
+
         {meta.dataset.provenance ? (
           <>
             <h4 className="method__title" style={{ fontSize: 14, marginTop: 14 }}>

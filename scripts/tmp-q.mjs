@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2], { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.locator(".chip-toggle--more").click();
+await p.waitForTimeout(400);
+const flags = await p.locator(".chip-toggle--flagged").count();
+console.log("flagged chips visible:", flags);
+await p.evaluate(() => document.querySelector("#method").scrollIntoView());
+await p.waitForTimeout(500);
+const t = await p.locator("#method").textContent();
+console.log("no missing cells stated:", /no missing cells/.test(t), "| flags explained:", /artefact/.test(t));
+await p.locator("#method .method__card").first().screenshot({ path: "/tmp/shots/quality-1366.png" });
+await b.close();

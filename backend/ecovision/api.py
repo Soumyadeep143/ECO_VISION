@@ -89,6 +89,7 @@ def meta():
     dataset = get_dataset()
     payload = dataset.meta()
     payload["dataset"]["provenance"] = PROVENANCE
+    payload["dataset"]["quality"] = dataset.quality()
     payload["models"] = models.available_models()
     payload["model_requirements"] = {
         "min_observations": models.MIN_OBSERVATIONS,

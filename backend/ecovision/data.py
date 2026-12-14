@@ -148,6 +148,62 @@ class Dataset:
         return self._by_country.get(canonical)
 
     # -- payloads --------------------------------------------------------
+    def quality(self) -> dict[str, Any]:
+        """What the file itself looks like, computed once from the loaded frame.
+
+        Two facts decide whether a column can be plotted without misleading a
+        reader: how many cells are missing, and how often a country repeats one
+        value across every year it has. A series that never varies is not a
+        measurement, whatever its column is called.
+        """
+        cached = getattr(self, "_quality", None)
+        if cached is not None:
+            return cached
+        years_total = max(1, len(self.years))
+        empty_cells = int(self.frame[list(INDICATORS)].isna().sum().sum())
+        indicators: dict[str, Any] = {}
+        for key in INDICATORS:
+            grouped = self.frame.dropna(subset=[key]).groupby("country")[key]
+            dense = {country: values for country, values in grouped if len(values) >= 5}
+            constant = [country for country, values in dense.items() if values.nunique() == 1]
+            distinct = sum(int(values.nunique()) for values in dense.values())
+            recorded = sum(len(values) for values in dense.values())
+            ratio = round(distinct / recorded, 4) if recorded else 0.0
+            share_constant = round(len(constant) / len(dense), 4) if dense else 0.0
+            # A column is flagged when a third or more of its countries never
+            # vary across the years they report, or when its values repeat so
+            # heavily that a trend would be an artefact.
+            flagged = share_constant >= 0.3 or ratio <= 0.5
+            indicators[key] = {
+                "distinct_value_ratio": ratio,
+                "countries_with_history": len(dense),
+                "countries_constant": len(constant),
+                "share_constant": share_constant,
+                "verdict": "flagged" if flagged else "usable",
+                "note": (
+                    f"{len(constant)} of {len(dense)} countries report one value for every year they cover, "
+                    "so a trend line drawn from it would be an artefact."
+                    if flagged
+                    else None
+                ),
+            }
+        quality = {
+            "empty_cells": empty_cells,
+            "cells": int(self.frame[list(INDICATORS)].size),
+            "years_covered": years_total,
+            "no_missing_values": empty_cells == 0,
+            "note": (
+                "The bundled file contains no missing cells, so the dashboard's gaps never appear with this data: "
+                "any completion happened before the file arrived. Values that never vary across a country's years "
+                "are flagged rather than plotted as a trend, because the file cannot say which values were observed "
+                "and which were completed upstream."
+            ),
+            "flagged_indicators": sorted(key for key, entry in indicators.items() if entry["verdict"] == "flagged"),
+            "indicators": indicators,
+        }
+        self._quality = quality
+        return quality
+
     def meta(self) -> dict[str, Any]:
         stats = {}
         for key in INDICATORS:
@@ -165,6 +221,7 @@ class Dataset:
                 "min": float(column.min()) if column.size else None,
                 "max": float(column.max()) if column.size else None,
                 "countries": int(self.frame.loc[self.frame[key].notna(), "country"].nunique()),
+                "quality": self.quality()["indicators"][key],
             }
         return {
             "countries": self.countries,

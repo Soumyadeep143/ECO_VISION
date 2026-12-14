@@ -182,14 +182,28 @@ function Fields({
                   <button
                     key={indicator.key}
                     type="button"
-                    className={`chip-toggle${selected ? " is-on" : ""}`}
+                    className={`chip-toggle${selected ? " is-on" : ""}${
+                      indicator.quality?.verdict === "flagged" ? " chip-toggle--flagged" : ""
+                    }`}
                     aria-pressed={selected}
                     disabled={!selected && atLimit}
-                    title={`${group} · ${indicator.observations.toLocaleString("en-US")} observations across ${indicator.countries} countries`}
+                    title={
+                      indicator.quality?.verdict === "flagged"
+                        ? `${group} · flagged: ${indicator.quality.note ?? "values repeat too heavily to plot a trend"}`
+                        : `${group} · ${indicator.observations.toLocaleString("en-US")} observations across ${indicator.countries} countries`
+                    }
                     onClick={() => onToggleIndicator(indicator.key)}
                   >
                     <span className="chip-toggle__dot" aria-hidden="true" />
                     {indicator.label}
+                    {indicator.quality?.verdict === "flagged" ? (
+                      <span className="chip-toggle__flag" aria-hidden="true">
+                        !
+                      </span>
+                    ) : null}
+                    {indicator.quality?.verdict === "flagged" ? (
+                      <span className="sr-only">(flagged: values repeat across years, not plottable as a trend)</span>
+                    ) : null}
                   </button>
                 );
               })}
