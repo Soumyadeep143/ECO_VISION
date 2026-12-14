@@ -1,5 +1,34 @@
 # Test report — EcoVision
 
+## Current state — 14 December 2026, commit `3f41fe2`
+
+Everything below this section was measured on an earlier commit (`2e617f4`) and
+is kept as the record of that run. The numbers in this section supersede it.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Backend suite | `cd backend && python3 -m pytest -q` | **37 passed** |
+| Frontend build and types | `cd frontend && npm run build` | clean |
+| Layout, workflow and data harness | `QA_ONLY=320x568,390x844,768x1024,1366x768,1920x1080 node scripts/qa.mjs <url>` | 0 failures; 12/12 viewports and 12/12 workflows at 390 and 1366 |
+| Accessibility rules | `node scripts/a11y.mjs <url>` | 0 serious/critical violations at 390 and 1366 |
+| Accessibility tree | `node scripts/atree.mjs <url>` | no failures at 390 and 1366 (4 landmarks at 1366, 17 headings, 73 named controls, 6 images, 2 live regions) |
+| Keyboard and reduced motion | `node scripts/kbd.mjs <url>` | 0 failures |
+| Cross-endpoint consistency | `node scripts/consistency.mjs <api>` | 1,092 country-year values agree between `/api/compare` and `/api/series`; export bytes asserted |
+
+The live deployment `765eb01` was verified the same way, not just the local
+build: 12/12 viewports, 12/12 workflows, axe and the tree walk clean, and the
+live bundle's sha256 (`47f7415b…`) is byte-identical to the local build of that
+commit.
+
+Lighthouse mobile against the clean alias, **indicative only** for every timing
+figure because this host is a single CPU with software WebGL: accessibility 100,
+best practices 100, SEO 100, performance 97 with LCP 2.3 s, TBT 90 ms, CLS 0.
+The audit scores stand on their own; the timings do not.
+
+What is not covered: a person using a screen reader (no screen reader, audio or
+display session exists on this host), and the deployment of everything after
+`765eb01`, which Vercel's account build rate limit refused.
+
 Run on 13 December 2026 against commit `2e617f4`. Every command below was executed; the output is quoted from the run, not summarised from memory.
 
 ## 1. Backend suite

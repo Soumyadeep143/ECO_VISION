@@ -56,3 +56,30 @@ The live frontend is `1699100`. Everything below is committed and verified local
 ## Recovery
 
 The frontend is static; the previous build stays live and serving while a new one is blocked, so the public URL never breaks. The API is stateless apart from the CSV in the image and the in-process live cache, so a Render restart costs one cold start and nothing else.
+
+## Status as of 14 December 2026, 08:00 IST
+
+Live frontend: `765eb01` (deployment `dpl_j9wnKTP9AN…`, READY at 01:47 IST),
+verified byte for byte against the local build of that commit
+(`assets/index-CO8d6w3E.js`, sha256 `47f7415b…`). Live API: `ecovision-api` at
+commit `89e30b1`, version 2.2.0, publishing its rate limits.
+
+Everything after `765eb01` is committed and verified locally but not deployed.
+Vercel refuses the build, and the commit status says why, verbatim:
+
+```
+context: Vercel
+state: failure
+description: 'Deployment rate limited — retry in 24 hours.'
+target_url: https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit
+created_at: 2026-12-14T02:17:56Z
+```
+
+A refused build creates no deployment record at all, which is why the deployment
+list looked like a dead git link for most of the night. The lesson is recorded in
+ROADMAP.md: the deployment list is not a health check, the commit status on the
+pushed SHA is.
+
+Pushes are paused deliberately. If a refused attempt restarts the 24-hour window,
+each retry costs another day, so the next push is a single batched commit made
+when the window opens.

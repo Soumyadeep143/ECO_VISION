@@ -42,3 +42,49 @@ What this does not cover: the counters live inside the API process. They reset
 when the service deploys and are not shared between instances, so the limit is
 real for one instance and approximate if the service is scaled out. A shared
 store would be needed for a global quota, and that is not in place.
+
+## `GET /api/country/<name>`
+
+One country's whole record in a single request, which is what the detail view
+uses instead of four batched `/api/series` calls.
+
+| Parameter | Meaning |
+| --- | --- |
+| `<name>` | Country name, matched case-insensitively with the same resolver as every other route |
+| `start`, `end` | Optional year bounds, clamped to the dataset |
+
+Response: `country`, `continent`, `years`, `provenance`, and `indicators[]` with
+`key`, `label`, `group`, `unit` (always `null`, the file documents none),
+`observations`, `years_available`, `coverage`, `missing_years` (named
+individually), `first`, `latest` and `change`. Invariant asserted in the tests:
+`observations + len(missing_years) == years_available` for every indicator. An
+unknown country is a 400 naming the country.
+
+## Data quality in `/api/meta`
+
+`dataset.quality` publishes what the file itself looks like, computed once when
+the dataset loads:
+
+- `empty_cells`, `cells`, `years_covered`, `no_missing_values` and a `note`. With
+  the bundled file: **0 empty of 59,787**, so the note states that any completion
+  happened before the file arrived and that completeness is not coverage.
+- `flagged_indicators` plus, per indicator, `distinct_value_ratio`,
+  `countries_with_history`, `countries_constant`, `share_constant`, `verdict`
+  (`usable` / `flagged`) and the reason. A column is flagged when at least a
+  third of its countries never vary across the years they report, or its
+  distinct-value ratio is 0.5 or below. Currently `gdp_per_capita` (102 of 219
+  countries constant) and `pv_est` (76 of 219).
+
+`dataset.provenance.verification` records the spot check against the World Bank
+Indicators API: `life_expectancy` matches `SP.DYN.LE00.IN` and
+`trade_percent_gdp` matches `NE.TRD.GNFS.ZS`; `gdp_per_capita` and `services` do
+not match their candidate series and are flagged. The whole-file origin is
+unverified and stated as such.
+
+## Exports
+
+`/api/export/csv`, `/api/export/json`, `/api/export/png`, `/api/export/pdf` and
+`/api/export/compare` all serve the current selection. `scripts/consistency.mjs`
+asserts the PNG's magic bytes and length rather than its status code, asserts the
+CSV header, and fails if the CSV content type carries its charset twice - a bug
+it caught on its first run, since fixed.
