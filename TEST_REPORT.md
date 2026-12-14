@@ -16,9 +16,12 @@ is kept as the record of that run. The numbers in this section supersede it.
 | Cross-endpoint consistency | `node scripts/consistency.mjs <api>` | 1,092 country-year values agree between `/api/compare` and `/api/series`; export bytes asserted |
 
 The live deployment `765eb01` was verified the same way, not just the local
-build: 12/12 viewports, 12/12 workflows, axe and the tree walk clean, and the
-live bundle's sha256 (`47f7415b…`) is byte-identical to the local build of that
-commit.
+build: 12/12 viewports, 12/12 workflows, axe and the tree walk clean. The live
+bundle's sha256 (`47f7415b…`) matched the local build made at the time, but that
+match does not reproduce from a clean rebuild of the same commit
+(`f5c40669…`), so it is recorded as a one-off rather than as a method. The
+check that holds is a content marker: the live map chunk contains copy that only
+`765eb01`-era code carries and none of the strings added after it.
 
 Lighthouse mobile against the clean alias, **indicative only** for every timing
 figure because this host is a single CPU with software WebGL: accessibility 100,

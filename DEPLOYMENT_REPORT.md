@@ -64,8 +64,15 @@ The frontend is static; the previous build stays live and serving while a new on
 ## Status as of 14 December 2026, 08:00 IST
 
 Live frontend: `765eb01` (deployment `dpl_j9wnKTP9AN…`, READY at 01:47 IST),
-verified byte for byte against the local build of that commit
-(`assets/index-CO8d6w3E.js`, sha256 `47f7415b…`). Live API: `ecovision-api` at
+verified byte for byte against the local build made at the time
+(`assets/index-CO8d6w3E.js`, sha256 `47f7415b…`), and separately by content
+markers, which is the check to trust. The hash comparison is not reproducible:
+rebuilding the same commit in a clean worktree on 14 December gave
+`assets/index-DsNGwUdi.js`, sha256 `f5c40669…`, and a different map chunk, for
+identical source. Dependency resolution differs between builds, so two builds of
+one commit are not byte-comparable, and a hash mismatch is not evidence that a
+deploy failed. Content markers are: the live map chunk carries the copy that
+only `765eb01`-era code has, and does not carry strings added later. Live API: `ecovision-api` at
 commit `89e30b1`, version 2.2.0, publishing its rate limits.
 
 Everything after `765eb01` is committed and verified locally but not deployed.
