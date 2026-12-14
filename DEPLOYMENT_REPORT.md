@@ -61,6 +61,29 @@ The live frontend is `1699100`. Everything below is committed and verified local
 
 The frontend is static; the previous build stays live and serving while a new one is blocked, so the public URL never breaks. The API is stateless apart from the CSV in the image and the in-process live cache, so a Render restart costs one cold start and nothing else.
 
+## Status as of 14 December 2026, 09:19 IST
+
+Frontend `530547b`, deployment `dpl_2GynDfuCmy4VFtxZTMSpJEUXjYZR`, READY at
+09:18:39 IST, serving on `ecovision-soumyadeep.vercel.app` without an alias
+call (the READY deployment came back already carrying the domain). Bundle
+`assets/index-BJzB2fDm.js`, map chunk `assets/WorldMap-_AUII05_.js`.
+
+Verified by content marker, the method that reproduces: the live map chunk
+contains "hatched", "Natural Earth" and "competing claims", all of which exist
+only from `989b705` onward. `scripts/map-overlay.mjs` and
+`scripts/map-note-check.mjs` pass against the live URL at 1366x768 and 390x844.
+
+API `fc63b71` on Render: `GET /health` → `200 application/json`,
+`{"status":"ok","service":"ecovision-api","version":"2.2.0",...}`. The route did
+not exist before that commit; until it did, the service answered 404 to the path
+Render probes by default.
+
+Six deployment attempts were needed. The first five were refused with
+`payment_required` / "more than 100, code: api-deployments-free-per-day" at
+02:51:45Z, 03:07:06Z, 03:10:45Z, 03:23:15Z and 03:35:45Z; the sixth was accepted
+at 03:48:16Z. A refusal costs nothing and the cap frees single slots, so retrying
+on a short cadence was correct.
+
 ## Status as of 14 December 2026, 08:00 IST
 
 Live frontend: `765eb01` (deployment `dpl_j9wnKTP9AN…`, READY at 01:47 IST),
