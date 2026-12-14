@@ -16,7 +16,11 @@ RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "240"))
 RATE_LIMIT_WRITE_PER_MINUTE = int(os.getenv("RATE_LIMIT_WRITE_PER_MINUTE", "30"))
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+# Gemini retires model strings, and a retired string keeps answering: the API
+# silently routes it to a replacement, so the code would name one model and call
+# another. `gemini-2.5-flash` is in that state (Google's model page routes it to
+# `gemini-3.5-flash-lite`), so the default names the current model directly.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
 # The upstream air-quality model refreshes hourly, so caching for an hour costs
 # nothing in accuracy and quarters the calls made against a free daily quota.

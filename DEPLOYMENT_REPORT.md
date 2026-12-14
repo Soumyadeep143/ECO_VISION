@@ -23,7 +23,7 @@ Production URLs:
 | --- | --- | --- | --- |
 | `VITE_API_BASE_URL` | Vercel | yes | Absolute API origin baked into the bundle |
 | `GEMINI_API_KEY` | Render | no | Enables the AI narrative; absent, so the panel says so |
-| `GEMINI_MODEL` | Render | no | Defaults to `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Render | no | Defaults to `gemini-3.5-flash-lite` |
 | `ALLOWED_ORIGINS` | Render | no | Defaults to `*` for this credential-free API |
 | `DATASET_PATH` | Render | no | Overrides the bundled CSV path |
 | `LIVE_CACHE_TTL_SECONDS`, `LIVE_HTTP_TIMEOUT` | Render | no | 900 s cache, 8 s upstream timeout |

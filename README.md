@@ -82,7 +82,7 @@ Backend (Render):
 | :-- | :-- | :-- |
 | `ALLOWED_ORIGINS` | no | Comma-separated origins allowed to call `/api/*`. Unset means any origin, which suits this credential-free public API |
 | `GEMINI_API_KEY` | no | Enables `/api/ai-summary`; unset = 503 and a visible "not configured" note |
-| `GEMINI_MODEL` | no | Defaults to `gemini-2.5-flash` |
+| `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash-lite` |
 | `PYTHON_VERSION` | no | `3.11.9` on Render |
 | `MPLCONFIGDIR` | no | `/tmp/mpl` on Render (matplotlib cache) |
 | `LIVE_CACHE_TTL_SECONDS` | no | Live air-quality cache, default 900 |
