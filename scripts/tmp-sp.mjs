@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2] + "/?country=India&indicator=gdp_per_capita&start=1998&end=2018", { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.waitForTimeout(1200);
+console.log("points sparkline:", await p.locator(".sparkline--points").count(), "| line sparkline:", await p.locator(".sparkline:not(.sparkline--points)").count());
+const note = await p.locator(".stat-card__thin").first().textContent().catch(() => "");
+console.log("note:", (note ?? "").trim().slice(0, 120));
+await p.evaluate(() => { const el = document.querySelector("#overview"); window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90); });
+await p.waitForTimeout(400);
+await p.screenshot({ path: "/tmp/shots/flagged-card-1366.png" });
+await b.close();

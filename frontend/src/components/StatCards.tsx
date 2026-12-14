@@ -62,8 +62,19 @@ export function StatCards({
                     range. Too few to read a trend from, so no trend line is drawn.
                   </p>
                 ) : (
-                  <Sparkline values={values} tone={tone as "moss" | "sky" | "clay"} />
+                  <Sparkline
+                    values={values}
+                    tone={tone as "moss" | "sky" | "clay"}
+                    variant={indicator.quality?.verdict === "flagged" ? "points" : "line"}
+                  />
                 )}
+                {indicator.quality?.verdict === "flagged" ? (
+                  <p className="stat-card__thin">
+                    Flagged column: the recorded values are drawn as points with no line, because{" "}
+                    {indicator.quality.countries_constant} of {indicator.quality.countries_with_history} countries report
+                    one value for every year they cover.
+                  </p>
+                ) : null}
                 <p className="stat-card__foot">
                   {stats.first.year} → {stats.last.year} · {stats.count} observations · {series?.continent ?? "—"}
                 </p>

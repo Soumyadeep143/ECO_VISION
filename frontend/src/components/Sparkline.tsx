@@ -3,10 +3,13 @@ export function Sparkline({
   values,
   tone = "moss",
   height = 34,
+  variant = "line",
 }: {
   values: (number | null)[];
   tone?: "moss" | "sky" | "clay";
   height?: number;
+  /** "points" draws the recorded values with no connecting line. */
+  variant?: "line" | "points";
 }) {
   const points = values.filter((value): value is number => value !== null && Number.isFinite(value));
   if (points.length < 2) return <div className="sparkline sparkline--empty" aria-hidden="true" />;
@@ -26,6 +29,29 @@ export function Sparkline({
   const line = coords.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
   const area = `${line} L${width} ${height} L0 ${height} Z`;
   const id = `spark-${tone}`;
+
+  if (variant === "points") {
+    return (
+      <svg
+        className="sparkline sparkline--points"
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {/* Zero-length segments with a round cap, and a non-scaling stroke, so
+            the dots stay circular when the viewBox is stretched to the card. */}
+        <path
+          d={coords.map(([x, y]) => `M${x.toFixed(2)} ${y.toFixed(2)}l0.01 0`).join(" ")}
+          stroke={`var(--${tone})`}
+          strokeWidth={4}
+          strokeLinecap="round"
+          fill="none"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    );
+  }
 
   return (
     <svg
