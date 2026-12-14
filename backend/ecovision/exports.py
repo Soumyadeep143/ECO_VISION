@@ -71,12 +71,42 @@ def csv_bytes(country: str, indicators: list[str], start: int | None, end: int |
     return buffer.getvalue(), name
 
 
-def _figure(country: str, indicator: str, years: list[int], values: list[float], label: str):
+
+def _flag_state(indicator: str) -> tuple[bool, str | None]:
+    """Whether this column is flagged, and the sentence to print if it is."""
+    quality = get_dataset().quality()["indicators"].get(indicator)
+    if not quality or quality["verdict"] != "flagged":
+        return False, None
+    note = (
+        f"Flagged column: {quality['countries_constant']} of {quality['countries_with_history']} countries "
+        "report one value for every year they cover, so the recorded values are plotted without a trend line."
+    )
+    return True, note
+
+def _figure(
+    country: str,
+    indicator: str,
+    years: list[int],
+    values: list[float],
+    label: str,
+    flagged: bool = False,
+    flagged_note: str | None = None,
+):
+    """One exported chart.
+
+    A flagged column is drawn as its recorded points and nothing else: an export
+    that carried a fitted line would undo the refusal the interface makes, and
+    the reader of a PDF has no chart tooltip to correct them.
+    """
     fig, ax = plt.subplots(figsize=(8, 3.4), dpi=170)
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
-    ax.plot(years, values, color=ACCENT, linewidth=2.0, marker="o", markersize=3.5)
-    ax.fill_between(years, values, min(values), color=ACCENT, alpha=0.12)
+    if flagged:
+        ax.plot(years, values, color=ACCENT, linestyle="none", marker="o", markersize=4.0)
+    else:
+        ax.plot(years, values, color=ACCENT, linewidth=2.0, marker="o", markersize=3.5)
+        ax.fill_between(years, values, min(values), color=ACCENT, alpha=0.12)
+
     ax.set_title(f"{label} - {country}", loc="left", fontsize=12, color=INK, fontweight="bold")
     ax.set_xlabel("Year", color=MUTED, fontsize=9)
     ax.set_ylabel(label, color=MUTED, fontsize=9)
@@ -87,7 +117,17 @@ def _figure(country: str, indicator: str, years: list[int], values: list[float],
         ax.spines[spine].set_color(GRID)
     ax.grid(axis="y", color=GRID, linewidth=0.6, alpha=0.8)
     fig.text(0.01, 0.01, f"Source: {PROVENANCE['file']} - exported {_timestamp()}", fontsize=6.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    if flagged:
+        # Below the plot rather than over the title: a caveat that collides with
+        # the heading is a caveat nobody reads.
+        fig.text(
+            0.01,
+            0.06,
+            flagged_note or "Flagged column: recorded values only, no trend line.",
+            fontsize=6.8,
+            color=MUTED,
+        )
+    fig.tight_layout(rect=(0, 0.1 if flagged else 0.04, 1, 1))
     return fig
 
 
@@ -105,7 +145,16 @@ def png_bytes(country: str, indicator: str, start: int | None, end: int | None) 
         raise ValueError(f"No observations of {indicator} for {country} in that range")
     label = dataset.meta()["indicators"]
     label = next(i["label"] for i in label if i["key"] == indicator)
-    fig = _figure(country, indicator, frame["year"].tolist(), frame[indicator].astype(float).tolist(), label)
+    flagged, note = _flag_state(indicator)
+    fig = _figure(
+        country,
+        indicator,
+        frame["year"].tolist(),
+        frame[indicator].astype(float).tolist(),
+        label,
+        flagged=flagged,
+        flagged_note=note,
+    )
     buffer = BytesIO()
     fig.savefig(buffer, format="png", bbox_inches="tight")
     plt.close(fig)
@@ -172,7 +221,16 @@ def pdf_bytes(payload: dict[str, Any]) -> tuple[bytes, str]:
         pairs = [(y, v) for y, v in zip(series["years"], values) if v is not None]
         if len(pairs) < 2:
             continue
-        fig = _figure(country, key, [p[0] for p in pairs], [p[1] for p in pairs], labels.get(key, key))
+        flagged, note = _flag_state(key)
+        fig = _figure(
+            country,
+            key,
+            [p[0] for p in pairs],
+            [p[1] for p in pairs],
+            labels.get(key, key),
+            flagged=flagged,
+            flagged_note=note,
+        )
         buffer = BytesIO()
         fig.savefig(buffer, format="png", bbox_inches="tight")
         plt.close(fig)

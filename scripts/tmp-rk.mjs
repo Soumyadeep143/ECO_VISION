@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2] + "/?country=India&indicator=gdp_per_capita&start=1998&end=2018", { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.evaluate(() => document.querySelector("#geography").scrollIntoView());
+await p.waitForTimeout(1200);
+const notes = await p.locator("#geography .chart-note--strong").allTextContents();
+console.log("ranking flag note:", (notes[0] ?? "").trim().slice(0, 110));
+await b.close();

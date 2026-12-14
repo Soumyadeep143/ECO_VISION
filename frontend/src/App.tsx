@@ -467,6 +467,8 @@ export default function App() {
                       rank={rank}
                       meta={meta}
                       indicatorLabel={primaryMeta?.label ?? ""}
+                      flagged={primaryMeta?.quality?.verdict === "flagged"}
+                      flaggedNote={primaryMeta?.quality?.note ?? null}
                       year={mapYear}
                       continent={continent}
                       onContinent={setContinent}

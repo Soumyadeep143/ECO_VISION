@@ -406,3 +406,21 @@ def test_flagged_indicators_say_why(client):
             assert quality["note"] and "artefact" in quality["note"]
         else:
             assert quality["note"] is None
+
+
+def test_exported_chart_refuses_a_trend_line_for_a_flagged_column():
+    from ecovision import exports
+
+    flagged, note = exports._flag_state("gdp_per_capita")
+    assert flagged is True and note and "without a trend line" in note
+    figure = exports._figure("India", "gdp_per_capita", [1998, 2005, 2018], [1.0, 2.0, 3.0], "GDP per capita", True, note)
+    axes = figure.axes[0]
+    assert axes.lines[0].get_linestyle() == "None", "a flagged column must not be drawn as a line"
+    assert any("Flagged column" in text.get_text() for text in figure.texts), (
+        "the exported chart must say why it carries no line"
+    )
+
+    usable, usable_note = exports._flag_state("co2_pcap_cons")
+    assert usable is False and usable_note is None
+    clean = exports._figure("India", "co2_pcap_cons", [1998, 2005, 2018], [1.0, 2.0, 3.0], "CO2 per capita")
+    assert clean.axes[0].lines[0].get_linestyle() != "None"

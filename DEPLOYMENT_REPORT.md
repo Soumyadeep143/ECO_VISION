@@ -105,3 +105,40 @@ This project has **no serverless function**: `builds.json` names only
 directory in it. A `.vercelignore` would therefore have nothing to shrink here,
 which is why one is not added. Static-only projects are not exposed to the
 packaging issue that listed 1,636 repository files on a function-based project.
+
+### Artifact credential scan (`scripts/check_artifact.py`)
+
+`vercel build --prod` does not apply `.vercelignore`, so the built artifact is
+the only thing worth checking: what is in it is what would ship. The scan reads
+`.vercel/output`, counts the mapped files, lists env-shaped and cache-shaped
+files, enumerates every build-time-public variable (`VITE_`, `REACT_APP_`,
+`NEXT_PUBLIC_`) from the environment and from every `.env*` file a build could
+read, and matches credential shapes by value across the shipped text files:
+Google, OpenAI, Anthropic, GitHub, AWS, Slack, JWTs, private-key blocks, Postgres
+URIs and Supabase service-role strings, with placeholder lines ignored.
+
+Result on this project's production build:
+
+```
+artifact: .vercel/output
+files: 35
+filePathMap entries: 0
+env-shaped files: 0
+cache-shaped files: 0
+public build-time variables found: 1 ['VITE_API_BASE_URL']
+public build-time variables holding a secret-shaped value: 0
+credential-shaped matches: 0
+PASS
+```
+
+No function, no `filePathMap`, nothing env-shaped in the artifact, and the only
+public build-time variable is the API origin. The root `.env.local` that
+`vercel link` writes (containing a `VERCEL_OIDC_TOKEN`) was deleted before the
+build, and `.vercel/` is gitignored.
+
+Negative control, because a scan that has never failed is not a control: a copy
+of the artifact with a fake `sk-proj-…` key planted in the shipped bundle is
+reported as `CREDENTIAL-SHAPED openai-key in static/assets/index-…js` and the
+scan exits non-zero. The first version of the scan missed it, because the
+OpenAI pattern did not allow hyphens inside the key; the planted copy is what
+caught that, not the clean run.

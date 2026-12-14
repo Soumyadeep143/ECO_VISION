@@ -5,6 +5,8 @@ export function RankingPanel({
   rank,
   meta,
   indicatorLabel,
+  flagged,
+  flaggedNote,
   year,
   continent,
   onContinent,
@@ -16,6 +18,8 @@ export function RankingPanel({
   rank: RankResponse | null;
   meta: Meta;
   indicatorLabel: string;
+  flagged?: boolean;
+  flaggedNote?: string | null;
   year: number;
   continent: string | null;
   onContinent: (value: string | null) => void;
@@ -78,6 +82,11 @@ export function RankingPanel({
       <p className="chart-note">
         {rank ? `${rank.total} countries ranked by ${indicatorLabel}, ${year}.` : "Loading ranking…"}
       </p>
+      {flagged ? (
+        <p className="chart-note chart-note--strong">
+          This ranking orders the recorded values of a flagged column, not a trend: {flaggedNote}
+        </p>
+      ) : null}
     </div>
   );
 }
