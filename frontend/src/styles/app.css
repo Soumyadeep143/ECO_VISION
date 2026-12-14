@@ -1785,6 +1785,48 @@ input[type="range"] {
   padding-inline: 16px;
 }
 
+.detail {
+  display: grid;
+  gap: 16px;
+}
+
+.detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail__title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.detail__continent {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.detail__exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail__flag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .data-caveat {
   margin: 18px 0 0;
   padding: 10px 14px;

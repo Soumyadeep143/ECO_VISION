@@ -1,6 +1,7 @@
 import type {
   AiSummary,
   CompareResponse,
+  CountryProfile,
   AnalyzeResponse,
   GlobalSnapshot,
   InsightsResponse,
@@ -124,6 +125,17 @@ export const compareExportUrl = (indicator: string, countries: string[], start: 
   const search = new URLSearchParams({ indicator, start: String(start), end: String(end) });
   countries.forEach((country) => search.append("country", country));
   return `${API_BASE}/api/export/compare?${search.toString()}`;
+};
+
+export const getCountry = (country: string, start: number, end: number) =>
+  request<CountryProfile>(`/api/country/${encodeURIComponent(country)}?start=${start}&end=${end}`);
+
+export const countryExportUrls = (country: string, start: number, end: number) => {
+  const query = `country=${encodeURIComponent(country)}&start=${start}&end=${end}`;
+  return {
+    csv: `${API_BASE}/api/export/csv?${query}`,
+    png: `${API_BASE}/api/export/png?${query}&indicator=co2_pcap_cons`,
+  };
 };
 
 export const getRank = (indicator: string, year: number, continent: string | null, limit = 12) =>

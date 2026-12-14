@@ -9,6 +9,7 @@ const NAV = [
   { id: "trend", label: "Trends" },
   { id: "geography", label: "Geography" },
   { id: "compare", label: "Compare" },
+  { id: "detail", label: "Detail" },
   { id: "model", label: "Model" },
   { id: "reading", label: "Reading" },
   { id: "method", label: "Method" },

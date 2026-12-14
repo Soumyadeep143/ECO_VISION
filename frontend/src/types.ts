@@ -104,6 +104,27 @@ export interface CompareCountry {
   change: { absolute: number; percent: number | null; from_year: number; to_year: number } | null;
 }
 
+export interface CountryIndicator {
+  key: string;
+  label: string;
+  group: string;
+  unit: string | null;
+  observations: number;
+  years_available: number;
+  coverage: number;
+  missing_years: number[];
+  first: { year: number; value: number } | null;
+  latest: { year: number; value: number } | null;
+  change: { absolute: number; percent: number | null; from_year: number; to_year: number } | null;
+}
+
+export interface CountryProfile {
+  country: string;
+  continent: string | null;
+  years: number[];
+  indicators: CountryIndicator[];
+}
+
 export interface CompareResponse {
   indicator: string;
   indicator_label: string;

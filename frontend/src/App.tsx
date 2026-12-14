@@ -10,6 +10,7 @@ import { LivePanel } from "./components/LivePanel";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ExportBar } from "./components/ExportBar";
 import { ComparePanel } from "./components/ComparePanel";
+import { CountryDetail } from "./components/CountryDetail";
 import { DataCaveat } from "./components/DataCaveat";
 import { FieldNotes } from "./components/FieldNotes";
 import { Method } from "./components/Method";
@@ -493,9 +494,22 @@ export default function App() {
               </Reveal>
             </section>
 
-            <section className="section" id="model" aria-labelledby="model-heading">
+            <section className="section" id="detail" aria-labelledby="detail-heading">
               <SectionHead
                 index="05"
+                eyebrow="Detail"
+                title="One country, every indicator"
+                hint="The whole record for the selected country in the selected years, with the years that carry no value named rather than filled."
+                id="detail-heading"
+              />
+              <Reveal className="card">
+                <CountryDetail country={country} start={range.start} end={range.end} meta={meta} />
+              </Reveal>
+            </section>
+
+            <section className="section" id="model" aria-labelledby="model-heading">
+              <SectionHead
+                index="06"
                 eyebrow="Model"
                 title="Backtest, then forecast"
                 hint="The last years of the series are held out, the model is scored on them, then refit on everything to project forward. Accuracy numbers always describe unseen years."
@@ -512,7 +526,7 @@ export default function App() {
 
             <section className="section" id="reading" aria-labelledby="reading-heading">
               <SectionHead
-                index="06"
+                index="07"
                 eyebrow="Reading"
                 title="What the numbers say"
                 hint="Arithmetic over the selected rows, reproducible from the data, with a downloadable copy of the same figures."
@@ -593,7 +607,7 @@ export default function App() {
 
             <section className="section" id="method" aria-labelledby="method-heading">
               <SectionHead
-                index="07"
+                index="08"
                 eyebrow="Method"
                 title="Provenance and limits"
                 hint="What this dashboard can and cannot tell you, stated where it can be checked."

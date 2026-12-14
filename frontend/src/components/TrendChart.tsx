@@ -119,10 +119,16 @@ export function TrendChart({
         <p className="chart-note chart-note--strong">
           {indicators
             .filter((indicator) => indicator.quality?.verdict === "flagged")
-            .map((indicator) => indicator.label)
-            .join(" and ")}{" "}
-          {indicators.filter((indicator) => indicator.quality?.verdict === "flagged").length === 1 ? "is" : "are"} drawn
-          as recorded points, with no line: {indicators.find((indicator) => indicator.quality?.verdict === "flagged")?.quality?.note}
+            .map((indicator) => {
+              const values = (series?.series[indicator.key] ?? []).filter((value) => value !== null && value !== undefined);
+              const distinct = new Set(values).size;
+              const own =
+                distinct > 1
+                  ? `This country's own values do vary (${distinct} distinct values over ${values.length} years), so the points are real movement; what the column cannot support is a comparison between countries, because many of them never move at all.`
+                  : `This country reports a single value across all ${values.length} of its years, so there is no trend here to read.`;
+              return `${indicator.label} is drawn as recorded points, with no line. ${indicator.quality?.note ?? ""} ${own}`;
+            })
+            .join(" ")}
         </p>
       ) : null}
       <p className="chart-note" style={{ marginTop: 8 }}>

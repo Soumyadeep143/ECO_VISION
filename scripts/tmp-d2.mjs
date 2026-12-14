@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2], { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.waitForSelector("#detail .table tbody tr", { timeout: 30000 });
+await p.waitForTimeout(600);
+await p.evaluate(() => { const el = document.querySelector("#detail"); window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 100); });
+await p.waitForTimeout(700);
+await p.screenshot({ path: "/tmp/shots/detail2-1366.png" });
+await b.close();
