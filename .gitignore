@@ -43,3 +43,6 @@ frontend/.vite/
 
 .vercel
 .env*
+
+# Live upstream cache written at run time; never committed.
+.live-cache.json

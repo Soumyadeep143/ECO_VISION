@@ -153,8 +153,8 @@ def test_live_air_quality_success(client, monkeypatch):
     assert body["location"]["country_code"] == "IN"
 
 
-def test_live_air_quality_serves_last_good_payload_when_upstream_fails(client, monkeypatch):
-    from ecovision import live
+def test_live_air_quality_serves_last_good_payload_when_upstream_fails(client, monkeypatch, tmp_path):
+    from ecovision import live, config
 
     class OkResponse:
         status_code = 200
@@ -187,6 +187,7 @@ def test_live_air_quality_serves_last_good_payload_when_upstream_fails(client, m
     def first_call(url, params=None, timeout=None):
         return GeoResponse() if "geocoding" in url else OkResponse()
 
+    monkeypatch.setattr(config, "LIVE_CACHE_FILE", str(tmp_path / "cache.json"))
     monkeypatch.setattr(live.requests, "get", first_call)
     assert client.get("/api/live/air-quality?country=India").get_json()["current"]["european_aqi"] == 42
 
@@ -498,3 +499,14 @@ def test_exported_chart_refuses_a_trend_line_for_a_flagged_column():
     assert usable is False and usable_note is None
     clean = exports._figure("India", "co2_pcap_cons", [1998, 2005, 2018], [1.0, 2.0, 3.0], "CO2 per capita")
     assert clean.axes[0].lines[0].get_linestyle() != "None"
+
+
+def test_the_live_cache_file_is_never_inside_the_repository():
+    """A cache file in the tree gets committed, and a test fixture then ships."""
+    from pathlib import Path
+
+    from ecovision import config
+
+    repo = Path(__file__).resolve().parents[2]
+    cache = Path(config.LIVE_CACHE_FILE).resolve()
+    assert repo not in cache.parents, f"{cache} is inside {repo}"

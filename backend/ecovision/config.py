@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 APP_VERSION = "2.2.0"
@@ -33,9 +34,12 @@ LIVE_AIR_QUALITY_URL = os.getenv("LIVE_AIR_QUALITY_URL", "https://air-quality-ap
 # The last good upstream payload is written here so a process that has just
 # started can still answer with the previous reading instead of an error. The
 # host's disk is ephemeral, so this survives a restart but not a redeploy.
+# Deliberately outside the repository: a cache file inside the tree gets
+# committed by an unthinking `git add -A`, and a test fixture written there then
+# ships to production as if it were a real reading.
 LIVE_CACHE_FILE = os.getenv(
     "LIVE_CACHE_FILE",
-    str(Path(__file__).resolve().parent.parent / ".live-cache.json"),
+    str(Path(tempfile.gettempdir()) / "ecovision-live-cache.json"),
 )
 
 def allowed_origins() -> list[str]:
