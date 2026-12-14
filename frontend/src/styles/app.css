@@ -1834,6 +1834,29 @@ input[type="range"] {
   color: var(--muted);
 }
 
+.map__disputed {
+  pointer-events: none;
+}
+
+/* A grey wash carries the cue at map scale, where a 5-unit hatch tile is only
+   a few pixels; the white stripes keep it reading as an annotation rather than
+   as a value in the green ramp. */
+.map__disputed-hatch-wash {
+  fill: var(--muted);
+  fill-opacity: 0.34;
+}
+
+.map__disputed-hatch-stripe {
+  fill: #ffffff;
+  fill-opacity: 0.4;
+}
+
+.map__disputed-shape {
+  stroke: var(--ink);
+  stroke-opacity: 0.22;
+  stroke-width: 0.5;
+}
+
 .map__country--compared {
   stroke: var(--clay);
   stroke-width: 1.8;

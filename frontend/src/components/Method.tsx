@@ -119,9 +119,11 @@ export function Method({ meta }: { meta: Meta }) {
           </li>
           <li>
             Map boundaries are Natural Earth 1:110m admin-0 in its de-facto representation: they follow effective
-            control rather than official claims, and the page takes no position on disputed territory. India&apos;s
-            official depiction, for example, includes all of Jammu and Kashmir and Aksai Chin, which this basemap draws
-            under Pakistan and China. The map is a locator, not an authority on borders.
+            control rather than official claims, and the page takes no position on disputed territory. Areas with
+            competing claims are hatched from Natural Earth&apos;s 1:10m disputed-areas layer, simplified to the same
+            scale; the hatching marks that claims differ and nothing more. India&apos;s official depiction, for example,
+            includes all of Jammu and Kashmir and Aksai Chin, which this basemap hatches and draws under Pakistan and
+            China. The map is a locator, not an authority on borders.
           </li>
           <li>Photographs and satellite frames illustrate the systems being measured. They are never used as data.</li>
           {meta.rate_limit ? (

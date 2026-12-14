@@ -162,3 +162,10 @@ self-test: 10 of 10 patterns detected, placeholder filter clean: True
    A planted artifact carrying all ten realistic keys is reported ten times,
    once per pattern name, and exits 1; the clean artifact exits 0. The self-test
    runs in CI so a future pattern edit cannot silently stop matching.
+
+## A refused deployment still writes a failure status
+
+A Vercel refusal (`Deployment rate limited — retry in 24 hours`) writes a `failure` status on the
+pushed commit and creates no deployment record. A red status on a commit therefore does not mean
+the build broke; it can mean the build never started. Check the status description, not just the
+colour, before concluding anything about a commit.

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
 import type { GlobalSnapshot, IndicatorMeta } from "../types";
 import { formatValue } from "../lib/format";
-import { getBasemap, shapeForCountry } from "../lib/geo";
+import { getBasemap, getDisputedShapes, shapeForCountry } from "../lib/geo";
 
 // Single-hue sequential classes: magnitude only, no good/bad implication.
 const CLASS_COLORS = ["var(--map-1)", "var(--map-2)", "var(--map-3)", "var(--map-4)", "var(--map-5)"];
@@ -28,6 +28,7 @@ export function WorldMap({
   onSelect: (country: string) => void;
 }) {
   const basemap = useMemo(() => getBasemap(WIDTH, HEIGHT), []);
+  const disputed = useMemo(() => getDisputedShapes(WIDTH, HEIGHT), []);
   const containerRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ x: number; y: number; country: string; value: number | null } | null>(null);
 
@@ -98,6 +99,16 @@ export function WorldMap({
         >
           <rect className="map__ocean" x="0" y="0" width={WIDTH} height={HEIGHT} rx="10" />
           <path className="map__graticule" d={graticule} aria-hidden="true" />
+          <defs>
+            {/* Hatched, not grey: grey already means "no value" in this ramp. */}
+            <pattern id="map-disputed-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              {/* A stripe, not a line: a zero-width line sits on the tile edge
+                  and Chromium paints nothing. Colour comes from CSS because a
+                  presentation attribute cannot read a custom property. */}
+              <rect className="map__disputed-hatch-wash" x="0" y="0" width="5" height="5" />
+              <rect className="map__disputed-hatch-stripe" x="0" y="0" width="1.6" height="5" />
+            </pattern>
+          </defs>
           {basemap.shapes.map((shape) => {
             const country = shapeToCountry.get(shape.name);
             const value = country ? (values.get(country) ?? null) : null;
@@ -129,6 +140,14 @@ export function WorldMap({
               />
             );
           })}
+          {/* Territories with competing claims, drawn above the fills and
+              transparent to the pointer so hover and click still reach the
+              country underneath. */}
+          <g className="map__disputed" aria-hidden="true">
+            {disputed.paths.map((d, index) => (
+              <path key={index} d={d} className="map__disputed-shape" fill="url(#map-disputed-hatch)" />
+            ))}
+          </g>
         </svg>
 
         {hover ? (
@@ -183,9 +202,12 @@ export function WorldMap({
           representation is the honest alternative to hand-editing geometry. */}
       <p className="map__note map__note--foot">
         Boundaries: Natural Earth 1:110m admin-0, <strong>de-facto representation</strong> - it follows effective
-        control, not official claims, and this page takes no position on disputed territory. Where claims differ the
-        drawing follows control: Jammu and Kashmir and Aksai Chin appear under Pakistan and China respectively, which
-        differs from India&apos;s official depiction, and the same is true of other disputed boundaries elsewhere.
+        control, not official claims, and this page takes no position on disputed territory. Territories with
+        competing claims are <strong>hatched</strong> (Natural Earth 1:10m disputed areas, simplified to this scale).
+        The hatching says only that claims differ; the fill beneath it is the state that controls the territory, so
+        Jammu and Kashmir and Aksai Chin sit under Pakistan and China respectively, which differs from
+        India&apos;s official depiction, and the same is true of other disputed boundaries elsewhere. Hovering a
+        hatched area names the controlling state.
       </p>
     </div>
   );

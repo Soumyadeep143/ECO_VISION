@@ -2,6 +2,7 @@ import { geoEquirectangular, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { FeatureCollection, Geometry } from "geojson";
 import worldTopo from "world-atlas/countries-110m.json";
+import disputedTopo from "../assets/disputed-110m.json";
 
 /**
  * Names in the bundled dataset that differ from the 110m basemap.
@@ -46,6 +47,34 @@ export interface CountryShape {
   name: string;
   path: string;
   centroid: [number, number] | null;
+}
+
+export interface DisputedShapes {
+  /** Path data for territories with competing claims, drawn neutrally. */
+  paths: string[];
+}
+
+let cachedDisputed: DisputedShapes | null = null;
+
+/**
+ * Territories with competing claims, in the same projection as the basemap.
+ *
+ * The countries layer assigns each of these to whichever state controls it,
+ * which is a claim rather than a fact the map can support. Drawing them as a
+ * neutral overlay asserts nothing about who is right.
+ */
+export function getDisputedShapes(width = 960, height = 480): DisputedShapes {
+  if (cachedDisputed) return cachedDisputed;
+  const topo = disputedTopo as unknown as Parameters<typeof feature>[0];
+  const objects = (topo as any).objects;
+  const key = Object.keys(objects)[0];
+  const collection = feature(topo, objects[key]) as unknown as FeatureCollection<Geometry, Record<string, unknown>>;
+  const projection = geoEquirectangular()
+    .scale(width / (2 * Math.PI))
+    .translate([width / 2, height / 2 + 18]);
+  const path = geoPath(projection);
+  cachedDisputed = { paths: collection.features.map((item) => path(item) ?? "").filter(Boolean) };
+  return cachedDisputed;
 }
 
 export interface Basemap {

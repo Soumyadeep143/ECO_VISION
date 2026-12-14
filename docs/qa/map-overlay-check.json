@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "1366x768: 96 disputed paths rendered",
+    "1366x768: pointer passes through the overlay to the country path",
+    "1366x768: hover reads \"China6.76\"",
+    "1366x768: no console errors",
+    "390x844: 96 disputed paths rendered",
+    "390x844: pointer passes through the overlay to the country path",
+    "390x844: hover reads \"China6.76\"",
+    "390x844: no console errors"
+  ],
+  "failures": []
+}

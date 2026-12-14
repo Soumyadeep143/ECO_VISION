@@ -182,3 +182,11 @@ failures: 0
 - Nothing here is measured against the live URL: the frontend deploy is blocked.
 - No load testing, no multi-user concurrency, no penetration test.
 - The AI narrative path is untested end to end because the deployment has no `GEMINI_API_KEY`.
+
+## The only check that counts for anything drawn
+
+Three defects this cycle passed every assertion and were caught only by looking at the pixels: a
+hatched overlay whose fill resolved correctly in the DOM and painted nothing (a presentation
+attribute cannot read a CSS custom property), dots rendered as dashes, and a phantom overflow.
+For anything drawn rather than laid out, the assertion is a precondition and the screenshot is the
+test. A green suite is not evidence that a drawing is right.
