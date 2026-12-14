@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-14T02:37:57.084Z",
+  "url": "https://ecovision-soumyadeep.vercel.app",
+  "startedAt": "2026-12-14T05:34:03.195Z",
   "viewports": [
     {
       "name": "320x568",
@@ -264,7 +264,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png",
-      "capturedAt": "2026-12-14T02:36:35.488Z"
+      "capturedAt": "2026-12-14T05:34:17.560Z"
     },
     {
       "name": "1366x768",
@@ -288,7 +288,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
-      "capturedAt": "2026-12-14T02:38:07.710Z"
+      "capturedAt": "2026-12-14T05:34:27.267Z"
     }
   ],
   "workflows": [
@@ -1969,10 +1969,114 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "the ranking table matches the rank API",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "the ranking table matches the rank API",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
   "failures": [],
   "workflowExternalFailures": [],
-  "finishedAt": "2026-12-14T02:38:25.495Z",
+  "finishedAt": "2026-12-14T05:34:40.913Z",
   "ok": true
 }

@@ -86,3 +86,24 @@ headers `vercel.json` declares: the full workflow suite passes at 1366x768 and
 The wildcard CORS is deliberate and documented in `config.allowed_origins`: the
 API is public, read-only and credential-free, so a wildcard grants a browser
 nothing it could not do with `curl`. An operator narrows it with `ALLOWED_ORIGINS`.
+
+### As served, 11:04 IST 14 December 2026
+
+`node scripts/security-probe.mjs https://ecovision-soumyadeep.vercel.app https://ecovision-api-kur0.onrender.com`
+returns ALL PASS, 13 checks, against the live URL and not a local build. The
+headers Vercel actually sends:
+
+```
+content-security-policy: default-src 'self'; script-src 'self' 'sha256-KIdsWYedcZF7x7CibpXka+Hv6ejYJq+9J/b01gy6qFY=';
+  style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:;
+  connect-src 'self' https://ecovision-api-kur0.onrender.com; frame-ancestors 'none';
+  base-uri 'self'; form-action 'none'; object-src 'none'
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: DENY
+```
+
+The inline hash check passes against the served page, which is the check that
+matters: it recomputes the hash of the theme bootstrap and compares it with the
+policy carried by the same response. The workflow suite also passes with the
+policy in force at 1366x768 and 390x844, 0 failures.

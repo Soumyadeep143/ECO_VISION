@@ -1,0 +1,21 @@
+{
+  "site": "https://ecovision-soumyadeep.vercel.app",
+  "api": "https://ecovision-api-kur0.onrender.com",
+  "checkedAt": "2026-12-14T05:34:00.329Z",
+  "checks": [
+    "http redirects to https (308)",
+    "x-content-type-options: page=set api=set",
+    "referrer-policy: page=set api=set",
+    "strict-transport-security: page=set api=-",
+    "content-security-policy: page=set api=-",
+    "inline script allowed by its pinned hash (sha256-KIdsWYedcZF7...)",
+    "wildcard CORS by design (public read-only, no credentials); narrow with ALLOWED_ORIGINS",
+    "the site's own origin is allowed (*)",
+    "unknown API path: 404, JSON error, no traceback",
+    "DELETE /api/meta refused with 405",
+    "rate limit published: 240/min, scope \"per client address, per API instance\"",
+    "1 served script files scanned, no credential-shaped values",
+    "api/meta carries no environment values, paths or key shapes"
+  ],
+  "failures": []
+}

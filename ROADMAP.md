@@ -11,7 +11,7 @@ documentation is accurate.
 
 | Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3: origin unverified) | VERIFIED for 10 of 11, IMPLEMENTING overall (#11 source metadata needs a sourced dataset) | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | VERIFIED (`530547b`, deployment `dpl_2GynDfuCmy4VFtxZTMSpJEUXjYZR`, READY 09:18:39 IST, verified by content marker) |
+| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3: origin unverified) | VERIFIED for 10 of 11, IMPLEMENTING overall (#11 source metadata needs a sourced dataset) | NOT STARTED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED (`5ade3be`, deployment `dpl_JB73EXE65qPxK3p2Xh8YUPxemyXM`, READY 11:02:58 IST, verified by content marker and live probe) |
 
 Deployment reached VERIFIED at 09:18:39 IST on 14 December 2026. Six attempts
 were needed: five were refused by Vercel's account-level build rate limit
