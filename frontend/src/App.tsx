@@ -12,6 +12,7 @@ import { ExportBar } from "./components/ExportBar";
 import { ComparePanel } from "./components/ComparePanel";
 import { CountryDetail } from "./components/CountryDetail";
 import { DataCaveat } from "./components/DataCaveat";
+import { SavedViews } from "./components/SavedViews";
 import { FieldNotes } from "./components/FieldNotes";
 import { Method } from "./components/Method";
 import { Footer } from "./components/Footer";
@@ -149,21 +150,27 @@ export default function App() {
     void loadMeta();
   }, [loadMeta]);
 
+  const currentSearch = useMemo(
+    () =>
+      buildUrlState({
+        country,
+        indicators,
+        start: range.start,
+        end: range.end,
+        compare: compareCountries,
+        compareIndicator,
+      }),
+    [country, indicators, range.start, range.end, compareCountries, compareIndicator],
+  );
+
   // Keep the address bar on the current selection without adding history entries.
   useEffect(() => {
     if (metaState !== "ready") return;
-    const search = buildUrlState({
-      country,
-      indicators,
-      start: range.start,
-      end: range.end,
-      compare: compareCountries,
-      compareIndicator,
-    });
+    const search = currentSearch;
     const next = `${window.location.pathname}${search}${window.location.hash}`;
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (next !== current) window.history.replaceState(null, "", next);
-  }, [metaState, country, indicators, range.start, range.end, compareCountries, compareIndicator]);
+  }, [metaState, currentSearch]);
 
   const indicatorSignature = indicators.join(",");
 
@@ -557,6 +564,7 @@ export default function App() {
                       <p className="card__meta">Reports carry the provenance block and model caveats</p>
                     </div>
                   </div>
+                  <SavedViews currentSearch={currentSearch} />
                   <ExportBar
                     country={country}
                     indicators={indicators}

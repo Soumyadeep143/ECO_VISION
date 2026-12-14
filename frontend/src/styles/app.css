@@ -1785,6 +1785,55 @@ input[type="range"] {
   padding-inline: 16px;
 }
 
+.savedviews {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.savedviews__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.savedviews__row .select {
+  flex: 1 1 220px;
+  min-height: 44px;
+}
+
+.savedviews__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.savedviews__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.savedviews__name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.savedviews__meta {
+  flex: 1 1 220px;
+  color: var(--muted);
+}
+
 .detail {
   display: grid;
   gap: 16px;

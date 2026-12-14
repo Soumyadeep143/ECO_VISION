@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2], { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+const box = p.locator(".savedviews");
+await box.scrollIntoViewIfNeeded();
+await p.waitForTimeout(500);
+console.log("views panel visible:", await box.isVisible());
+await p.locator("#savedview-name").fill("India CO2");
+await p.getByRole("button", { name: "Save view" }).click();
+await p.waitForTimeout(400);
+console.log("status:", (await box.locator("[role=status]").textContent())?.trim().slice(0, 90));
+console.log("saved items:", await p.locator(".savedviews__item").count());
+const href = await p.locator(".savedviews__item a").first().getAttribute("href");
+console.log("open href has country:", /country=India/.test(href ?? ""), "| reload keeps it:", await (async () => { await p.goto(process.argv[2] + href.replace(/^\//, "")); await p.waitForSelector(".stat-card", { timeout: 60000 }); return /India/.test(await p.locator("#overview-heading").textContent() ?? ""); })());
+await p.screenshot({ path: "/tmp/shots/savedviews-1366.png" });
+await b.close();
