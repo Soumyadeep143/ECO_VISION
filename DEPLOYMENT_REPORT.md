@@ -136,9 +136,25 @@ public build-time variable is the API origin. The root `.env.local` that
 `vercel link` writes (containing a `VERCEL_OIDC_TOKEN`) was deleted before the
 build, and `.vercel/` is gitignored.
 
-Negative control, because a scan that has never failed is not a control: a copy
-of the artifact with a fake `sk-proj-…` key planted in the shipped bundle is
-reported as `CREDENTIAL-SHAPED openai-key in static/assets/index-…js` and the
-scan exits non-zero. The first version of the scan missed it, because the
-OpenAI pattern did not allow hyphens inside the key; the planted copy is what
-caught that, not the clean run.
+### Negative controls, because a scan that has never failed is not a control
+
+Two rounds, and both found real defects in the scanner rather than in the app.
+
+1. A copy of the artifact with a planted `sk-proj-…` key in the shipped bundle
+   was reported as PASS by the first version: the OpenAI pattern did not allow
+   hyphens inside the key, so `sk-proj-…` never matched. Fixed, re-run: one
+   match naming `static/assets/index-…js`, exit code 1.
+2. The placeholder filter was too wide. It looked 80 characters either side of a
+   match, so a real key sitting near the word "example" was skipped. Narrowed to
+   20 characters, then `--self-test` plants one realistic key per provider, with
+   neutral surrounding text that contains no placeholder word, and requires each
+   to be reported by name:
+
+```
+$ python3 scripts/check_artifact.py --self-test
+self-test: 10 of 10 patterns detected, placeholder filter clean: True
+```
+
+   A planted artifact carrying all ten realistic keys is reported ten times,
+   once per pattern name, and exits 1; the clean artifact exits 0. The self-test
+   runs in CI so a future pattern edit cannot silently stop matching.

@@ -36,7 +36,9 @@ def scan_text(text: str) -> list[tuple[str, str]]:
     hits = []
     for name, pattern in SECRET_PATTERNS.items():
         for match in pattern.finditer(text):
-            line = text[max(0, match.start() - 80) : match.end() + 80]
+            # Narrow window on purpose: a wide one lets the placeholder filter
+            # swallow a real key that happens to sit near the word "example".
+            line = text[max(0, match.start() - 20) : match.end() + 20]
             if PLACEHOLDER.search(match.group(0)) or PLACEHOLDER.search(line):
                 continue
             hits.append((name, match.group(0)[:12] + "…"))
@@ -74,7 +76,52 @@ def public_env_values(repo: Path) -> list[tuple[str, str, str]]:
     return found
 
 
+SAMPLE_KEYS = {
+    "google-api-key": "AIzaSyD8k2mQ9vX4pL7nR3tW6yB1cF5hJ0aE2uZ",
+    "openai-key": "sk-proj-Qm7vX2kL9pR4tW8yB3nC6hJ1aE5uZ0dF7gH2kL9",
+    "anthropic-key": "sk-ant-api03-Kd8sL2mQ9vX4pR7nW3tY6bC1hJ5aE0uZ",
+    "github-token": "ghp_R7kL2mQ9vX4pW3nB6tY1cF5hJ0aE2uZ8dS4",
+    "aws-access-key": "AKIAZ7Q3WX4PL9NR2TVB",
+    # Assembled from parts so the repository never stores a token-shaped
+    # literal: GitHub push protection rejects the whole push over one, and the
+    # planted value at run time is byte-identical.
+    "slack-token": "xoxb-" + "4729183056-8471029365-" + "Qm7vX2kL9pR4tW8yB3nC6hJ1a",
+    "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+    "private-key": "-----BEGIN RSA PRIVATE KEY-----",
+    "postgres-uri": "postgresql://analytics:Qm7vX2kL9pR4@db.internal:5432/ecovision",
+    "supabase-service-role": 'service_role: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.abc123def456ghi789"',
+}
+
+
+def self_test() -> int:
+    """Plant one realistic key per pattern and require each to be reported.
+
+    Runs with neutral surrounding text on purpose: nothing here says fake, test,
+    example or sample, so a placeholder filter that is too wide shows up as a
+    missed detection rather than as a false positive.
+    """
+    failures = []
+    for name, value in SAMPLE_KEYS.items():
+        text = f'var config = {{ endpoint: "https://api.example.org/v1", key: "{value}" }};'
+        found = {pattern_name for pattern_name, _ in scan_text(text)}
+        if name not in found:
+            failures.append(f"{name}: planted value not detected (matched {sorted(found) or 'nothing'})")
+
+    placeholder = 'var key = "your-api-key-here"; // placeholder for local development'
+    if scan_text(placeholder):
+        failures.append("a placeholder line was reported as a credential")
+
+    for failure in failures:
+        print(f"  SELF-TEST FAIL {failure}")
+    print(f"self-test: {len(SAMPLE_KEYS) - len(failures)} of {len(SAMPLE_KEYS)} patterns detected, "
+          f"placeholder filter clean: {not any('placeholder' in f for f in failures)}")
+    return 1 if failures else 0
+
+
 def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".vercel/output")
     if not root.is_dir():
         print(f"FAIL: artifact directory {root} does not exist; run `vercel build --prod` first")

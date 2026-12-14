@@ -75,6 +75,8 @@ jobs:
             sleep 1
           done
           echo "preview did not start"; cat /tmp/preview.log; exit 1
+      - name: The artifact credential scan still catches every provider it claims
+        run: python3 scripts/check_artifact.py --self-test
       - name: The comparison endpoint and the series endpoint agree
         run: node scripts/consistency.mjs http://127.0.0.1:5055
       - name: Layout, workflow and data-integrity harness
