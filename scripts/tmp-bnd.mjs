@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2], { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.evaluate(() => document.querySelector("#geography").scrollIntoView());
+await p.waitForTimeout(1000);
+const notes = await p.locator("#geography .map__note").allTextContents();
+console.log("boundary note present:", notes.some((t) => /de-facto representation/.test(t)));
+console.log((notes.find((t) => /de-facto/.test(t)) ?? "").trim().slice(0, 180));
+await p.screenshot({ path: "/tmp/shots/boundaries-1366.png" });
+await p.evaluate(() => document.querySelector("#method").scrollIntoView());
+await p.waitForTimeout(500);
+console.log("method mentions boundaries:", /Map boundaries are Natural Earth/.test(await p.locator("#method").textContent() ?? ""));
+await b.close();

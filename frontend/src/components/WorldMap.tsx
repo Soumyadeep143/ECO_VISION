@@ -178,6 +178,15 @@ export function WorldMap({
           ? `${snapshot.rows.length} countries have a recorded value for ${year} · ${notOnMap} of them are not drawn on this 110m basemap (small states and islands) and are reachable from the country search or the ranking list.${compared && compared.length >= 2 ? ` Dashed outlines mark the comparison: ${compared.join(", ")}.` : ""}`
           : "Loading values for this year…"}
       </p>
+
+      {/* Boundaries are a claim as well as a shape. Stating the source and the
+          representation is the honest alternative to hand-editing geometry. */}
+      <p className="map__note map__note--foot">
+        Boundaries: Natural Earth 1:110m admin-0, <strong>de-facto representation</strong> - it follows effective
+        control, not official claims, and this page takes no position on disputed territory. Where claims differ the
+        drawing follows control: Jammu and Kashmir and Aksai Chin appear under Pakistan and China respectively, which
+        differs from India&apos;s official depiction, and the same is true of other disputed boundaries elsewhere.
+      </p>
     </div>
   );
 }
