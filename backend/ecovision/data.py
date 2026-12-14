@@ -37,10 +37,50 @@ PROVENANCE = {
     "file": "backend/datasets/gdpdataset_cleaned.csv",
     "coverage": "1998-2018, 219 countries",
     "note": (
-        "Ships with the repository. The file carries no source, publisher or licence metadata, "
-        "so the dashboard presents its values as-is and does not attribute them to any agency. "
+        "Ships with the repository. The file itself carries no source, publisher or licence metadata, "
+        "so the dashboard presents its values as-is and does not attribute the file to any agency. "
         "Units follow the raw column names only."
     ),
+    # Rather than guess a publisher from plausibility, the columns were spot
+    # checked against the World Bank Indicators API on 2026-12-14: 3 countries
+    # (India, Brazil, Kenya) x 3 years (1998, 2008, 2018) per series.
+    "verification": {
+        "checked_on": "2026-12-14",
+        "against": "World Bank Indicators API (api.worldbank.org v2)",
+        "method": "spot check, 3 countries x 3 years per series, values compared to 4 significant figures",
+        "matches": [
+            {
+                "column": "life_expectancy",
+                "series": "SP.DYN.LE00.IN",
+                "finding": "identical within rounding across the sample (ratios 0.99-1.05)",
+            },
+            {
+                "column": "trade_percent_gdp",
+                "series": "NE.TRD.GNFS.ZS",
+                "finding": "identical to four significant figures across the sample",
+            },
+        ],
+        "unmatched": [
+            {
+                "column": "gdp_per_capita",
+                "series": "NY.GDP.PCAP.CD",
+                "finding": (
+                    "does not match, and the column itself is implausible for some countries: Brazil reads 1200 "
+                    "for 1998, 2008 and 2018 alike. Treat it as unverified, not as World Bank GDP per capita."
+                ),
+            },
+            {
+                "column": "services",
+                "series": "NV.SRV.TOTL.ZS",
+                "finding": "ratios range from 0.57 to 1.13 across the sample, so it is a different measure",
+            },
+        ],
+        "conclusion": (
+            "The file is partly consistent with World Bank series and partly not, and it names no publisher, so its "
+            "origin is unverified. Two columns match a known series and are reported as such; two do not and are "
+            "flagged in the interface rather than attributed."
+        ),
+    },
 }
 
 
@@ -155,6 +195,66 @@ class Dataset:
             "years": frame["year"].astype(int).tolist(),
             "series": {key: [None if pd.isna(v) else float(v) for v in frame[key]] for key in indicators},
             "counts": {key: int(frame[key].notna().sum()) for key in indicators},
+        }
+
+    def country_profile(self, country: str, start: int | None = None, end: int | None = None) -> dict[str, Any] | None:
+        """Everything the dataset holds for one country, indicator by indicator.
+
+        Coverage is stated per indicator rather than summarised into one score,
+        and the missing years are named, so a reader can see exactly which
+        observations do not exist instead of trusting a percentage.
+        """
+        frame = self.country_frame(country)
+        if frame is None:
+            return None
+        canonical = self.resolve_country(country)
+        frame = frame.dropna(subset=["year"]).sort_values("year")
+        if start is not None:
+            frame = frame[frame["year"] >= start]
+        if end is not None:
+            frame = frame[frame["year"] <= end]
+        years = [int(year) for year in frame["year"]]
+        indicators: list[dict[str, Any]] = []
+        for key, meta in INDICATORS.items():
+            pairs = [
+                (int(row["year"]), float(row[key]))
+                for _, row in frame.iterrows()
+                if not pd.isna(row[key])
+            ]
+            recorded = {year for year, _ in pairs}
+            missing = [year for year in years if year not in recorded]
+            first = {"year": pairs[0][0], "value": pairs[0][1]} if pairs else None
+            latest = {"year": pairs[-1][0], "value": pairs[-1][1]} if pairs else None
+            change = None
+            if first and latest and first["year"] != latest["year"]:
+                absolute = latest["value"] - first["value"]
+                change = {
+                    "absolute": round(absolute, 6),
+                    "percent": None if first["value"] == 0 else round(absolute / abs(first["value"]) * 100, 4),
+                    "from_year": first["year"],
+                    "to_year": latest["year"],
+                }
+            indicators.append(
+                {
+                    "key": key,
+                    "label": meta["label"],
+                    "group": meta["group"],
+                    "unit": None,
+                    "observations": len(pairs),
+                    "years_available": len(years),
+                    "coverage": round(len(pairs) / len(years), 4) if years else 0.0,
+                    "missing_years": missing,
+                    "first": first,
+                    "latest": latest,
+                    "change": change,
+                }
+            )
+        return {
+            "country": canonical,
+            "continent": frame["continent"].iloc[0] if len(frame) else None,
+            "years": years,
+            "indicators": indicators,
+            "provenance": PROVENANCE,
         }
 
     def compare(

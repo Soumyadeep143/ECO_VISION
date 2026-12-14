@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+await p.goto(process.argv[2], { waitUntil: "domcontentloaded" });
+await p.waitForSelector(".stat-card", { timeout: 90000 });
+await p.evaluate(() => document.querySelector("#method").scrollIntoView());
+await p.waitForTimeout(600);
+const text = await p.locator("#method").textContent();
+console.log("mentions WDI check:", /World Bank Indicators API/.test(text), "| names gdp_per_capita:", /gdp_per_capita/.test(text), "| says unverified:", /origin is unverified/.test(text));
+await p.locator("#method .method__card").first().screenshot({ path: "/tmp/shots/provenance-1366.png" });
+await b.close();

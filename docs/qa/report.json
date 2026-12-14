@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173",
-  "startedAt": "2026-12-14T02:07:22.116Z",
+  "startedAt": "2026-12-14T02:10:11.251Z",
   "viewports": [
     {
       "name": "390x844",
@@ -288,7 +288,7 @@
       "consoleErrors": [],
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
-      "capturedAt": "2026-12-14T02:07:30.785Z"
+      "capturedAt": "2026-12-14T02:10:20.617Z"
     }
   ],
   "workflows": [
@@ -1293,10 +1293,62 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "the ranking table matches the rank API",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
   "failures": [],
   "workflowExternalFailures": [],
-  "finishedAt": "2026-12-14T02:07:44.288Z",
+  "finishedAt": "2026-12-14T02:10:35.951Z",
   "ok": true
 }

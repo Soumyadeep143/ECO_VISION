@@ -11,6 +11,15 @@ export interface IndicatorMeta {
   countries: number;
 }
 
+export interface DatasetVerification {
+  checked_on: string;
+  against: string;
+  method: string;
+  matches: { column: string; series: string; finding: string }[];
+  unmatched: { column: string; series: string; finding: string }[];
+  conclusion: string;
+}
+
 export interface DatasetInfo {
   name: string;
   file: string;
@@ -19,6 +28,13 @@ export interface DatasetInfo {
   rows: number;
   country_count: number;
   warnings: string[];
+  provenance?: {
+    name: string;
+    file: string;
+    coverage: string;
+    note: string;
+    verification: DatasetVerification;
+  };
 }
 
 export interface ModelMeta {

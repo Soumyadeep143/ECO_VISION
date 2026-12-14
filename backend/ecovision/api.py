@@ -88,6 +88,7 @@ def health():
 def meta():
     dataset = get_dataset()
     payload = dataset.meta()
+    payload["dataset"]["provenance"] = PROVENANCE
     payload["models"] = models.available_models()
     payload["model_requirements"] = {
         "min_observations": models.MIN_OBSERVATIONS,
@@ -135,6 +136,20 @@ def series():
         raise ValueError(f"Unknown country '{country}'")
     payload["provenance"] = PROVENANCE
     payload["requested"] = {"start": start, "end": end, "indicators": indicators}
+    return jsonify(payload)
+
+
+@bp.get("/country/<path:name>")
+def country_detail(name: str):
+    """One country's full record: every indicator with its coverage and gaps."""
+    start = _as_int(request.args.get("start"), "start", minimum=1900, maximum=2100)
+    end = _as_int(request.args.get("end"), "end", minimum=1900, maximum=2100)
+    if start and end and start > end:
+        raise ValueError("start must be before end")
+    payload = get_dataset().country_profile(name, start, end)
+    if payload is None:
+        raise ValueError(f"Unknown country '{name}'")
+    payload["requested"] = {"start": start, "end": end}
     return jsonify(payload)
 
 

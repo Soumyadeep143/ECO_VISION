@@ -349,3 +349,39 @@ def test_meta_publishes_the_rate_limit(client):
     assert body["rate_limit"]["per_minute"] == config.RATE_LIMIT_PER_MINUTE
     assert body["rate_limit"]["write_per_minute"] == config.RATE_LIMIT_WRITE_PER_MINUTE
     assert "reset when the service deploys" in body["rate_limit"]["note"]
+
+
+def test_country_profile_shape(client):
+    body = client.get("/api/country/India").get_json()
+    assert body["country"] == "India"
+    assert body["continent"] == "Asia"
+    assert len(body["indicators"]) == 13
+    first = body["indicators"][0]
+    assert {"key", "label", "unit", "observations", "years_available", "coverage", "missing_years", "first", "latest"} <= set(first)
+    assert first["unit"] is None, "the dataset documents no units, so none may be invented"
+    assert body["provenance"]["file"].endswith(".csv")
+
+
+def test_country_profile_names_the_missing_years(client):
+    body = client.get("/api/country/India?start=2010&end=2018").get_json()
+    assert body["years"] == list(range(2010, 2019))
+    for indicator in body["indicators"]:
+        assert indicator["years_available"] == 9
+        assert indicator["observations"] + len(indicator["missing_years"]) == 9
+        assert set(indicator["missing_years"]) <= set(body["years"])
+
+
+def test_country_profile_rejects_unknown_country(client):
+    response = client.get("/api/country/Atlantis")
+    assert response.status_code == 400
+    assert "Atlantis" in response.get_json()["error"]
+
+
+def test_provenance_states_what_was_verified_and_what_was_not(client):
+    provenance = client.get("/api/meta").get_json()["dataset"]["provenance"]
+    verification = provenance["verification"]
+    assert verification["checked_on"]
+    assert {entry["column"] for entry in verification["matches"]} == {"life_expectancy", "trade_percent_gdp"}
+    unmatched = {entry["column"] for entry in verification["unmatched"]}
+    assert "gdp_per_capita" in unmatched
+    assert "unverified" in verification["conclusion"]

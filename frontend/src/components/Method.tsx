@@ -24,6 +24,30 @@ export function Method({ meta }: { meta: Meta }) {
           </li>
           <li>Country names are matched to the 110m basemap where possible; the rest are listed, not hidden.</li>
         </ul>
+        {meta.dataset.provenance ? (
+          <>
+            <h4 className="method__title" style={{ fontSize: 14, marginTop: 14 }}>
+              What was checked, and what could not be
+            </h4>
+            <p className="method__text">
+              Spot checked against the {meta.dataset.provenance.verification.against} on{" "}
+              {meta.dataset.provenance.verification.checked_on}: {meta.dataset.provenance.verification.method}.
+            </p>
+            <ul className="method__list">
+              {meta.dataset.provenance.verification.matches.map((entry) => (
+                <li key={entry.column}>
+                  <strong>{entry.column}</strong> matches {entry.series}: {entry.finding}.
+                </li>
+              ))}
+              {meta.dataset.provenance.verification.unmatched.map((entry) => (
+                <li key={entry.column}>
+                  <strong>{entry.column}</strong> does not match {entry.series}. {entry.finding}
+                </li>
+              ))}
+            </ul>
+            <p className="method__text">{meta.dataset.provenance.verification.conclusion}</p>
+          </>
+        ) : null}
       </article>
 
       <article className="method__card">
