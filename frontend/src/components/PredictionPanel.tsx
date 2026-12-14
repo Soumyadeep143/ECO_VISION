@@ -204,6 +204,34 @@ export function PredictionPanel({
             </div>
           </div>
 
+          <details className="protocol">
+            <summary>How this backtest works</summary>
+            <ul className="protocol__list">
+              <li>
+                The most recent years of the series are held out: {result.metrics.n_test} of them here, taken as the
+                larger of three years and 20% of the observations, always leaving at least five years to fit on.
+              </li>
+              <li>
+                The model is fitted on the earlier years only ({result.metrics.n_train} years), then scored on the held
+                out window, {result.metrics.test_years[0]}–{result.metrics.test_years[result.metrics.test_years.length - 1]}
+                , which it never saw.
+              </li>
+              <li>
+                R² compares those predictions with predicting the mean of the held-out window: 0 is no better than the
+                mean, below 0 is worse than it. MAE and RMSE are in the indicator's own units; MAPE is a percentage and
+                is not reported when an observed value is zero.
+              </li>
+              <li>
+                After scoring, the same model is refitted on the whole series to project forward. The forecast band is
+                ±1.96 × the held-out RMSE, so it describes the model's error on unseen years rather than a guarantee.
+              </li>
+              <li>
+                The API refuses to fit a series with fewer than eight observations, because a held-out window that small
+                says nothing about the next year.
+              </li>
+            </ul>
+          </details>
+
           <p className="chart-note chart-note--strong">
             Observed values end at {lastObservedYear ?? "the last recorded year"}. Everything to the right of that line
             is a projection from the selected model, not a measurement, and the shaded band is its uncertainty.

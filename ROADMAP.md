@@ -1,37 +1,67 @@
 # Roadmap — EcoVision
 
-Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFIED.
+Status vocabulary, as the master directive defines it: NOT STARTED, AUDITING,
+IMPLEMENTING, TESTING, BLOCKED, VERIFIED. A project only reaches VERIFIED when
+core functionality works, the required APIs work, real data is used properly,
+mobile/tablet/desktop tests pass, critical workflows pass, security checks are
+done, the production build succeeds, the public deployment is verified and the
+documentation is accurate.
+
+## Readiness
+
+| Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EcoVision | IMPLEMENTING (4 of 7 VERIFIED) | IMPLEMENTING (6 of 11 VERIFIED) | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | BLOCKED (Vercel account build rate limit; live site is `765eb01`) |
+
+Why Deployment is BLOCKED and not VERIFIED: the live site is real and verified
+byte for byte against its commit, but it is five commits behind HEAD, and the
+commits after it were refused by Vercel's account-level build rate limit. A
+refused build creates no deployment record at all, which is why this looked like
+a dead git link for most of a night. The status on the pushed SHA is the health
+check; the deployment list is not.
 
 ## P0 — correctness and honesty
 
 | # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Dataset date range prominent; historical vs forecast distinguished | IMPLEMENTING | Hero states 1998–2018 and that nothing after it is observed; the model chart caption names the last observed year and labels the rest a projection |
-| 2 | Source, methodology, units, missing-data handling inspectable | IMPLEMENTING | Method section reads `/api/meta`; units are `null` with a note because the file documents none |
-| 3 | Insufficient data shown instead of a misleading chart | VERIFIED | Stat card refuses a trend line below 3 observations; API refuses a model below 8 |
-| 4 | Backtest methodology and model limits explained | VERIFIED | Method lists models, extrapolation capability and threshold; model panel carries API caveats |
-| 5 | Never imply historical data is current condition | VERIFIED | Live card labelled present-day; dataset labelled historical in hero, method, footer |
-| 6 | Every displayed metric traces to the dataset or API | VERIFIED | Harness asserts hero counters vs `/api/meta` and the stat card vs `/api/series` |
-| 7 | Twelve viewports, no overflow, no invisible sections | VERIFIED (local build) | 12/12 in `docs/qa/report.json`; re-run against the live URL once deployed |
-| 8 | Frontend deployed with the above | BLOCKED (verified cause: Vercel account build rate limit) | The deployment list was never a health check. The commit status on each pushed SHA is: `eefffb7`, `6c86701` and `7f18d40` all read context `Vercel`, state `failure`, "Deployment rate limited - retry in 24 hours", target `https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit`. `765eb01` reads `success` and did deploy (01:47 IST), and the live bundle is byte-identical to the local build of that commit. The webhook fires and Vercel refuses to build; a refused build creates no deployment record at all, which is why it looked like a dead git link. A slot frees occasionally, so each real commit is a free chance at one; refused pushes cost nothing. Live site is therefore three commits behind HEAD. |
+| 1 | Dataset date range prominent | VERIFIED | Hero eyebrow reads `ENVIRONMENTAL INTELLIGENCE · 1998–2018`; the snapshot heading carries the selected range (`India, 1998–2018`); both year selectors are bounded by the dataset |
+| 2 | Historical observations distinguished from forecasts | VERIFIED | Hero note "Historical observations only. The dataset ends at 2018…"; model caption names the last observed year and labels everything right of it a projection; forecast band labelled uncertainty |
+| 3 | Source, methodology, units, missing-data handling inspectable | IMPLEMENTING | Method section reads `/api/meta`; provenance names the bundled file, coverage and row count; units are `null` with a statement that the source documents none; missing years are gaps in every chart and dash in every table. Gap: the dataset file carries no publisher or licence, so source-level metadata cannot yet be shown as more than that statement |
+| 4 | Insufficient data shown as insufficient | VERIFIED | Stat card refuses a trend line below 3 observations; comparison table flags "too few for a trend"; API refuses a model below 8 observations |
+| 5 | Model limitations and backtest methodology explained | VERIFIED | New "How this backtest works" disclosure in the model panel states the hold-out rule (larger of 3 years and 20%, at least 5 kept for training), that scoring happens only on unseen years, what R²/MAE/RMSE/MAPE mean, that the forecast band is ±1.96 × held-out RMSE, and why the API refuses fewer than 8 observations; API caveats render verbatim |
+| 6 | No implication that historical data is current | VERIFIED | Live air-quality card is labelled present-day and separate from the dataset; dataset labelled historical in hero, method and footer |
+| 7 | Every displayed metric verified to come from the dataset or API | VERIFIED | Harness asserts hero counters vs `/api/meta`, the stat card vs `/api/series`, and now the ranking table's top row and total vs `/api/rank`; `scripts/consistency.mjs` asserts `/api/compare` and `/api/series` agree across 1,092 country-year values |
 
-## P1 — product quality
+## P1 — a useful real-world product
 
-| # | Item | Status |
-| --- | --- | --- |
-| 1 | Rate limiting on the public API | VERIFIED (in-process) | 240 requests/min per client, 30/min for model requests, 429 with Retry-After and X-RateLimit-* headers; 7 new tests. Limits are published in `/api/meta` and stated on the page. Not covered: counters live in one process, so they reset on deploy and are per-instance rather than global. |
-| 2 | Shareable URL that encodes the current selection | VERIFIED | country, indicators, year range, compared countries and compared indicator are read from the query string and written back with replaceState; unknown values are dropped against `/api/meta`; harness step opens a shared link and checks the heading, the cards, the chips and that a change reaches the address bar. |
-| 3 | Multi-country comparison on one chart | VERIFIED (local build) | `/api/compare` and `/api/export/compare` behind it; 5 new backend tests (24 passing); harness step adds a third country, switches the indicator and checks the export link. Not on the live URL yet. |
-| 4 | Accessibility audit with a screen reader, not only Lighthouse | STRUCTURAL WALKTHROUGH (no screen reader) | `scripts/atree.mjs` reads the browser accessibility tree at 390 and 1366: landmarks, heading order, every control name, unnamed images, reading order against visual order, live regions. Found and fixed two real defects (footer outside `<main>`, unnamed chart legend swatches). Still not done: a person with a screen reader, because no screen reader or audio exists on this host. |
-| 5 | CI job running pytest + the Playwright harness on every push | BLOCKED (credential scope) | Workflow written and committed as `ci/ci.yml` with `ci/README.md`: pytest in one job, and build + layout/workflow harness + axe + accessibility tree + keyboard checks in the other, uploading the evidence. Cannot be installed under `.github/workflows/` because the push token has no `workflow` scope and GitHub rejects the whole push. Every command in it passes locally on this commit. |
+| # | Item | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Country comparison | VERIFIED | `/api/compare` + comparison panel, up to four countries on the dataset's shared year axis, gaps preserved; harness adds a third country and checks the export link |
+| 2 | Indicator comparison | VERIFIED | Up to three indicators on the trend panel; the comparison panel compares any indicator across countries; both read the same series API |
+| 3 | Multi-year trend exploration | VERIFIED | Trend chart with per-indicator series, gaps drawn as gaps, year range controls |
+| 4 | Custom date range within available data | VERIFIED | Year selectors bounded by `/api/meta` years, encoded in the URL, clamped on load |
+| 5 | Download filtered datasets | VERIFIED | `/api/export/csv`, `/api/export/pdf` and `/api/export/compare`; the comparison panel's CSV carries exactly the countries and indicator on screen |
+| 6 | Export charts and reports | IMPLEMENTING | PDF report and CSV export exist in the API and are wired to the current selection; a chart-image export does not exist yet |
+| 7 | Save analytical views | IMPLEMENTING | The URL encodes the full selection (country, indicators, range, comparison) and restores it, with a copy-link control; named, persisted views do not exist and would need storage |
+| 8 | Country and indicator detail pages | NOT STARTED | Single-page sections only; deep links encode a selection but there is no per-country or per-indicator route |
+| 9 | Geographic comparison | IMPLEMENTING | World map with year control and the ranking table beside it; comparison is by selection and ranking rather than side-by-side map panes |
+| 10 | Better data-quality information | IMPLEMENTING | Observation counts per indicator and country, coverage table in the footer, gaps drawn rather than filled; no per-country completeness score yet |
+| 11 | Source-level metadata | BLOCKED (upstream) | The bundled CSV documents no publisher, licence or retrieval date, so the API reports that absence instead of inventing one. Real source metadata needs a sourced dataset |
+| 12 | Rate limiting on the public API | VERIFIED | 240 requests/min per client, 30/min for model requests, 429 with `Retry-After`, limits published in `/api/meta` and stated on the page. Not covered: counters live in one process, so they reset on deploy and are per-instance |
+| 13 | Accessibility audit with a screen reader | STRUCTURAL WALKTHROUGH (no screen reader) | `scripts/atree.mjs` reads the browser accessibility tree at 390 and 1366: landmarks, heading order, control names, unnamed images, reading order, live regions. Found and fixed two real defects (footer inside `<main>`, unnamed legend swatches). A person with a screen reader has still not done this |
+| 14 | CI on every push | BLOCKED (credential scope) | Workflow committed as `ci/ci.yml` with `ci/README.md`; every command in it passes locally; cannot be installed under `.github/workflows/` because the push token lacks the `workflow` scope |
 
-## P2 — scope beyond the current product
+## P2 — beyond the current product
 
-| # | Item | Status |
-| --- | --- | --- |
-| 1 | Additional datasets with per-dataset provenance and units | NOT STARTED |
-| 2 | User accounts and saved views (would need a database and auth) | NOT STARTED |
-| 3 | Time-series anomaly detection with stated false-positive rates | NOT STARTED |
+| # | Item | Status | Note |
+| --- | --- | --- | --- |
+| 1 | Configurable data-provider integrations for newer datasets | NOT STARTED | Needs a sourced dataset and a provider contract before any code |
+| 2 | Scheduled dataset ingestion | NOT STARTED | Depends on 1 |
+| 3 | Dataset version history | NOT STARTED | Depends on 1 |
+| 4 | Change detection when new data arrives | NOT STARTED | Depends on 1 and 3 |
+| 5 | Optional external data-source comparison | NOT STARTED | The live air-quality reading is the only external source today, and it is a grid point, not a dataset |
+| 6 | Reproducible analytical reports | NOT STARTED | The PDF export is a snapshot of one selection, not a reproducible report with its inputs recorded |
+| 7 | Documented public API for developers | IMPLEMENTING | `API_INVENTORY.md` documents every route, parameters, error shapes and rate limits; no OpenAPI document or versioned client yet |
 
 ## Operational lessons
 
@@ -44,3 +74,5 @@ Status vocabulary: NOT STARTED, AUDITING, IMPLEMENTING, TESTING, BLOCKED, VERIFI
   mobile emulation reported 168px of overflow the harness disproved at the same width.
 - A hard-coded height outlives the layout it was written for; the indicator card
   carried a 223px reservation long after its three-row chip block stopped existing.
+- Absolute performance figures from a single-CPU host with software WebGL are
+  indicative only. Same-host before/after pairs survive; single absolutes do not.

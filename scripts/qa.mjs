@@ -318,6 +318,34 @@ if (!SKIP_WORKFLOW) {
     });
   });
 
+  await step("the ranking table matches the rank API", async () => {
+    const api = process.env.QA_API ?? "https://ecovision-api-kur0.onrender.com";
+    await page.locator("#geography").scrollIntoViewIfNeeded();
+    await page.waitForSelector(".rank-row", { timeout: 30000 });
+    const note = (await page.locator("#geography .chart-note").last().textContent())?.trim() ?? "";
+    const match = note.match(/^(\d+) countries ranked by (.+), (\d{4})\.$/);
+    if (!match) throw new Error(`could not read the ranking note: "${note}"`);
+    const [, total, label, year] = match;
+    const meta = await (await fetch(`${api}/api/meta`)).json();
+    const indicator = meta.indicators.find((entry) => entry.label === label);
+    if (!indicator) throw new Error(`the ranking names "${label}", which is not an indicator in /api/meta`);
+    const rank = await (await fetch(`${api}/api/rank?indicator=${indicator.key}&year=${year}&limit=3`)).json();
+    if (String(rank.total) !== total) {
+      throw new Error(`the page says ${total} countries ranked, the API says ${rank.total}`);
+    }
+    const first = page.locator(".rank-row").first();
+    const shownName = (await first.locator(".rank-row__name").textContent())?.trim();
+    const shownValue = Number((await first.locator(".rank-row__value").textContent())?.replace(/,/g, "") ?? NaN);
+    const expected = rank.rows[0];
+    if (shownName !== expected.country) {
+      throw new Error(`the top row shows ${shownName}, the API ranks ${expected.country} first`);
+    }
+    const tolerance = Math.max(Math.abs(expected.value) * 0.005, 0.01);
+    if (!Number.isFinite(shownValue) || Math.abs(shownValue - expected.value) > tolerance) {
+      throw new Error(`the top row shows ${shownValue}, the API says ${expected.value}`);
+    }
+  });
+
   await step("select a country from the ranking", async () => {
     await page.locator("#geography").scrollIntoViewIfNeeded();
     const row = page.locator(".rank-row").first();

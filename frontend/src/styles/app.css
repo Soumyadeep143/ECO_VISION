@@ -1768,6 +1768,29 @@ input[type="range"] {
   padding-inline: 16px;
 }
 
+.protocol {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  background: var(--surface-2);
+}
+
+.protocol > summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.protocol__list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .compare__legend {
   display: flex;
   flex-wrap: wrap;
