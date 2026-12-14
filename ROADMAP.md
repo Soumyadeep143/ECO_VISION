@@ -11,14 +11,18 @@ documentation is accurate.
 
 | Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3: origin unverified) | VERIFIED for 10 of 11, IMPLEMENTING overall (#11 source metadata needs a sourced dataset) | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | BLOCKED (Vercel account build rate limit; live site is `765eb01`) |
+| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3: origin unverified) | VERIFIED for 10 of 11, IMPLEMENTING overall (#11 source metadata needs a sourced dataset) | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | VERIFIED (`530547b`, deployment `dpl_2GynDfuCmy4VFtxZTMSpJEUXjYZR`, READY 09:18:39 IST, verified by content marker) |
 
-Why Deployment is BLOCKED and not VERIFIED: the live site is real and verified
-byte for byte against its commit, but it is five commits behind HEAD, and the
-commits after it were refused by Vercel's account-level build rate limit. A
-refused build creates no deployment record at all, which is why this looked like
-a dead git link for most of a night. The status on the pushed SHA is the health
-check; the deployment list is not.
+Deployment reached VERIFIED at 09:18:39 IST on 14 December 2026. Six attempts
+were needed: five were refused by Vercel's account-level build rate limit
+(`payment_required`, "more than 100, code: api-deployments-free-per-day"), and a
+refused attempt creates no deployment record at all, which is why it looked like a
+dead git link for most of a night. The proof is a content marker rather than a
+hash: the live map chunk contains "hatched", "Natural Earth" and "competing
+claims", strings that exist only from `989b705` onward, and `GET /health` answers
+200 with JSON, which only exists from `fc63b71`. A local build compared to a
+served file is not evidence here: rebuilding one commit twice gives different
+bytes.
 
 ## P0 — correctness and honesty
 
