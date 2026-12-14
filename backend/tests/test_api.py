@@ -5,6 +5,16 @@ import pytest
 from ecovision import config
 
 
+def test_health_answers_at_the_host_probe_path(client):
+    """Render probes /health; a 404 there keeps a working service out of rotation."""
+    for path in ("/health", "/api/health"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        body = response.get_json()
+        assert body["status"] == "ok", path
+        assert body["service"] == "ecovision-api", path
+
+
 def test_health(client):
     body = client.get("/api/health").get_json()
     assert body["status"] == "ok"

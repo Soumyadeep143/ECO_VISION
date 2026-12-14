@@ -23,6 +23,16 @@ def create_app() -> Flask:
 
     app.register_blueprint(api_bp)
 
+    # Hosts probe a fixed path, and Render probes /health by default. The API
+    # blueprint lives under /api, so without this alias a healthy service answers
+    # 404 to its own health check and stays out of rotation while every screen
+    # says it deployed. The alias answers exactly what /api/health answers.
+    @app.get("/health")
+    def _health_alias():
+        from .api import health as api_health
+
+        return api_health()
+
     from .ratelimit import install as install_ratelimit
 
     install_ratelimit(app)
