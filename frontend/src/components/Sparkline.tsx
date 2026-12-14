@@ -31,6 +31,9 @@ export function Sparkline({
   const id = `spark-${tone}`;
 
   if (variant === "points") {
+    const inset = 2;
+    const spanX = width - inset * 2;
+    const stepX = spanX / Math.max(1, points.length - 1);
     return (
       <svg
         className="sparkline sparkline--points"
@@ -42,7 +45,13 @@ export function Sparkline({
         {/* Zero-length segments with a round cap, and a non-scaling stroke, so
             the dots stay circular when the viewBox is stretched to the card. */}
         <path
-          d={coords.map(([x, y]) => `M${x.toFixed(2)} ${y.toFixed(2)}l0.01 0`).join(" ")}
+          d={points
+            .map((value, index) => {
+              const x = inset + index * stepX;
+              const y = height - ((value - min) / span) * (height - 4) - 2;
+              return `M${x.toFixed(2)} ${y.toFixed(2)}l0.01 0`;
+            })
+            .join(" ")}
           stroke={`var(--${tone})`}
           strokeWidth={4}
           strokeLinecap="round"

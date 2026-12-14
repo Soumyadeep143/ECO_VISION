@@ -29,6 +29,8 @@ export function PredictionPanel({
   const [algorithm, setAlgorithm] = useState("polynomial_reg");
   const [horizon, setHorizon] = useState(5);
   const [indicatorKey, setIndicatorKey] = useState(indicators[0]?.key ?? "");
+  const selectedIndicator = indicators.find((indicator) => indicator.key === indicatorKey);
+  const flagged = selectedIndicator?.quality?.verdict === "flagged";
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [result, setResult] = useState<AnalyzeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -149,8 +151,20 @@ export function PredictionPanel({
         </div>
       </div>
 
+      {flagged ? (
+        <p className="chart-note chart-note--strong">
+          {selectedIndicator?.label} is a flagged column, so no model is fitted: {selectedIndicator?.quality?.note} A
+          backtest on a column that barely varies would report an accuracy figure that means nothing.
+        </p>
+      ) : null}
+
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <button type="button" className="button button--primary" onClick={run} disabled={status === "loading" || !indicatorKey}>
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={run}
+          disabled={status === "loading" || !indicatorKey || flagged}
+        >
           {status === "loading" ? "Fitting model…" : "Run backtest & forecast"}
         </button>
         <span className="chart-note">

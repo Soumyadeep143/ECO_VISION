@@ -1510,12 +1510,12 @@ input[type="range"] {
   color: var(--muted);
 }
 
-.stat-card__delta--up {
-  color: var(--clay);
-}
-
+/* Direction is carried by the arrow and the words, not by a hue. A red
+   increase is only meaningful for an emission; for life expectancy or GDP the
+   same red says "bad" about something the product has no basis to judge. */
+.stat-card__delta--up,
 .stat-card__delta--down {
-  color: var(--moss-ink);
+  color: var(--ink-soft);
 }
 
 .stat-card__pct {
