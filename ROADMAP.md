@@ -11,7 +11,7 @@ documentation is accurate.
 
 | Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EcoVision | IMPLEMENTING (4 of 7 VERIFIED) | IMPLEMENTING (6 of 11 VERIFIED) | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | BLOCKED (Vercel account build rate limit; live site is `765eb01`) |
+| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3 needs source metadata the dataset does not carry) | VERIFIED for 5 of 11, IMPLEMENTING overall | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | BLOCKED (Vercel account build rate limit; live site is `765eb01`) |
 
 Why Deployment is BLOCKED and not VERIFIED: the live site is real and verified
 byte for byte against its commit, but it is five commits behind HEAD, and the
