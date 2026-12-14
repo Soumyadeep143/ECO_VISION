@@ -361,7 +361,7 @@ def export_compare():
     start = _as_int(request.args.get("start"), "start", minimum=1900, maximum=2100)
     end = _as_int(request.args.get("end"), "end", minimum=1900, maximum=2100)
     data, filename = exports.compare_csv_bytes(indicator, countries, start, end)
-    return _download(data, "text/csv; charset=utf-8", filename)
+    return _download(data, "text/csv", filename)
 
 
 @bp.get("/live/air-quality")
@@ -389,7 +389,7 @@ def _download(data: bytes, mimetype: str, filename: str) -> Response:
 def export_csv():
     country, indicators, start, end = _export_args()
     data, filename = exports.csv_bytes(country, indicators, start, end)
-    return _download(data, "text/csv; charset=utf-8", filename)
+    return _download(data, "text/csv", filename)
 
 
 @bp.get("/export/png")

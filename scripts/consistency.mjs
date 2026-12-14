@@ -50,6 +50,38 @@ for (const indicator of indicators) {
   }
 }
 
+// Exports: assert the bytes, not the status. A PNG endpoint that answers 200
+// with an HTML error page is the failure this class of feature ships with.
+const pngResponse = await fetch(
+  `${BASE}/api/export/png?country=India&indicator=co2_pcap_cons&start=${START}&end=${END}`,
+);
+const pngBytes = new Uint8Array(await pngResponse.arrayBuffer());
+const isPng =
+  pngBytes.length > 1000 &&
+  pngBytes[0] === 0x89 &&
+  pngBytes[1] === 0x50 &&
+  pngBytes[2] === 0x4e &&
+  pngBytes[3] === 0x47;
+if (!isPng) {
+  problems.push(
+    `export/png did not return a PNG (status ${pngResponse.status}, ${pngBytes.length} bytes, first bytes ${[...pngBytes.slice(0, 4)]})`,
+  );
+}
+console.log(`export/png: ${pngResponse.status}, ${pngBytes.length} bytes, PNG magic ${isPng ? "ok" : "MISSING"}`);
+
+const csvResponse = await fetch(
+  `${BASE}/api/export/csv?country=India&indicators=co2_pcap_cons&start=${START}&end=${END}`,
+);
+const csvText = await csvResponse.text();
+if (!csvText.startsWith("year,co2_pcap_cons")) {
+  problems.push(`export/csv did not start with its header: "${csvText.slice(0, 60)}"`);
+}
+const contentType = csvResponse.headers.get("content-type") ?? "";
+if ((contentType.match(/charset/gi) ?? []).length > 1) {
+  problems.push(`export/csv sends its charset twice: "${contentType}"`);
+}
+console.log(`export/csv: ${csvResponse.status}, ${csvText.split("\n").length - 1} lines, content-type "${contentType}"`);
+
 console.log(`checked ${checked} country-year values across ${COUNTRIES.length} countries and ${indicators.length} indicators`);
 if (problems.length) {
   problems.slice(0, 20).forEach((problem) => console.log(`  MISMATCH ${problem}`));
