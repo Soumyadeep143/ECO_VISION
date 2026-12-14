@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, getLiveAirQuality } from "../api";
 import type { LiveAirQuality } from "../types";
-import { eaqiBand, formatObservationTime, formatTimestamp, formatValue } from "../lib/format";
+import { eaqiBand, formatAge, formatObservationTime, formatTimestamp, formatValue } from "../lib/format";
 import { ErrorState, Skeleton } from "./StateViews";
 
 const POLLUTANTS: { key: string; label: string }[] = [
@@ -35,14 +35,18 @@ export function LivePanel({ country }: { country: string }) {
     void load();
   }, [load]);
 
-  const aqi = data?.current.european_aqi ?? null;
+  // The unavailable payload carries no readings at all, so every read of
+  // `current` has to tolerate its absence rather than crash the page.
+  const aqi = data?.current?.european_aqi ?? null;
   const band = eaqiBand(aqi);
 
   return (
     <div className="live">
       <div className="live__head">
         <div>
-          {state === "ready" && data?.stale ? (
+          {state === "ready" && data?.available === false ? (
+            <span className="badge badge--quiet">Not available</span>
+          ) : state === "ready" && data?.stale ? (
             <span className="badge badge--warn">Stale</span>
           ) : state === "ready" ? (
             <span className="badge badge--live">
@@ -58,8 +62,9 @@ export function LivePanel({ country }: { country: string }) {
             </span>
           )}
           <p className="card__meta" style={{ marginTop: 6 }}>
-            Model grid point {data?.location.latitude?.toFixed(2)}, {data?.location.longitude?.toFixed(2)} · country
-            centroid of {data?.location.name ?? country}
+            {data?.available === false
+              ? "The live provider has not answered. Nothing is being estimated in its place."
+              : `Model grid point ${data?.location?.latitude?.toFixed(2)}, ${data?.location?.longitude?.toFixed(2)} · country centroid of ${data?.location?.name ?? country}`}
           </p>
         </div>
         <button type="button" className="button button--quiet" onClick={() => void load()} disabled={state === "loading"}>
@@ -78,6 +83,24 @@ export function LivePanel({ country }: { country: string }) {
           message={`${error ?? "The upstream provider did not answer."} The rest of the dashboard still works; nothing is being estimated in its place.`}
           onRetry={() => void load()}
         />
+      ) : data && data.available === false ? (
+        <div className="live__unavailable" role="status">
+          <p>
+            <strong>No live reading right now.</strong> {data.reason ?? "The provider did not answer."} The rest of the
+            dashboard still works, and nothing is being estimated in its place.
+          </p>
+          <p className="source-line">
+            <span>
+              Source:{" "}
+              <a href={data.source.url} target="_blank" rel="noreferrer noopener">
+                {data.source.provider}
+              </a>{" "}
+              · {data.source.dataset}
+            </span>
+            <span>Checked {formatTimestamp(data.fetched_at)}</span>
+          </p>
+          <p className="chart-note">{data.source.note}</p>
+        </div>
       ) : data ? (
         <>
           <div className="live__aqi">
@@ -96,6 +119,7 @@ export function LivePanel({ country }: { country: string }) {
               <strong>Stale reading.</strong> The provider is unavailable right now
               {data.stale_reason ? ` (${data.stale_reason})` : ""}. These are the last values we received, observed{" "}
               {formatObservationTime(data.observed_at)}, not a current measurement.
+              {typeof data.age_seconds === "number" ? ` We received it ${formatAge(data.age_seconds)}.` : ""}
             </p>
           ) : null}
 

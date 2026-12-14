@@ -212,16 +212,80 @@ def test_live_air_quality_serves_last_good_payload_when_upstream_fails(client, m
     assert "429" in body["stale_reason"]
 
 
-def test_live_air_quality_failure_is_502(client, monkeypatch):
-    from ecovision import live
+def test_live_air_quality_degrades_instead_of_returning_502(client, monkeypatch, tmp_path):
+    """A third party's quota must not reach the visitor as an error page.
+
+    With nothing cached at all, the honest answer is 200 and "no live reading",
+    carrying the provider's own reason, not a 502 the panel renders as a failure.
+    """
+    from ecovision import live, config
+
+    monkeypatch.setattr(config, "LIVE_CACHE_FILE", str(tmp_path / "cache.json"))
+    monkeypatch.setattr(live, "_LOADED", False)
+    live._LAST_GOOD.clear()
+    live._GEO_LAST_GOOD.clear()
+    live._CACHE.clear()
 
     def boom(*args, **kwargs):
         raise live.requests.RequestException("network down")
 
     monkeypatch.setattr(live.requests, "get", boom)
     response = client.get("/api/live/air-quality?country=India")
-    assert response.status_code == 502
-    assert response.get_json()["live"] is True
+    body = response.get_json()
+    assert response.status_code == 200
+    assert body["available"] is False
+    assert "Could not reach" in body["reason"]
+    assert body["source"]["provider"] == "Open-Meteo"
+
+
+def test_last_good_reading_survives_a_process_restart(client, monkeypatch, tmp_path):
+    """The cached reading is on disk, so a cold process still has something to serve."""
+    from ecovision import live, config
+
+    cache_file = tmp_path / "cache.json"
+    monkeypatch.setattr(config, "LIVE_CACHE_FILE", str(cache_file))
+    monkeypatch.setattr(live, "_LOADED", False)
+    live._LAST_GOOD.clear()
+    live._GEO_LAST_GOOD.clear()
+    live._CACHE.clear()
+
+    class Good:
+        status_code = 200
+
+        def __init__(self, payload):
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+        @property
+        def text(self):
+            return ""
+
+    def first(url, params=None, timeout=None):
+        if "geocoding" in url:
+            return Good({"results": [{"name": "India", "country": "India", "latitude": 22.0, "longitude": 79.0, "feature_code": "PCLI", "timezone": "Asia/Kolkata"}]})
+        return Good({"current": {"european_aqi": 55, "time": "2026-01-01T10:00"}, "current_units": {}, "timezone_abbreviation": "IST"})
+
+    monkeypatch.setattr(live.requests, "get", first)
+    assert client.get("/api/live/air-quality?country=India").get_json()["current"]["european_aqi"] == 55
+    assert cache_file.exists(), "the last good reading must be written to disk"
+
+    # Simulate a restart: forget everything in memory, keep the file.
+    live._CACHE.clear()
+    live._LAST_GOOD.clear()
+    live._GEO_LAST_GOOD.clear()
+    monkeypatch.setattr(live, "_LOADED", False)
+
+    def refused(*args, **kwargs):
+        raise live.LiveQuotaError("air-quality-api.open-meteo.com returned HTTP 429 (Daily API request limit exceeded)")
+
+    monkeypatch.setattr(live.requests, "get", refused)
+    body = client.get("/api/live/air-quality?country=India").get_json()
+    assert body["stale"] is True
+    assert body["current"]["european_aqi"] == 55
+    assert isinstance(body["age_seconds"], int)
+    assert "429" in body["stale_reason"]
 
 
 def test_exports(client):

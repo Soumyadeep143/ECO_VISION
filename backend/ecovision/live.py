@@ -9,14 +9,15 @@ from __future__ import annotations
 import json
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import requests
 
 from . import config
 
-GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
-AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+GEOCODE_URL = config.LIVE_GEOCODE_URL
+AIR_QUALITY_URL = config.LIVE_AIR_QUALITY_URL
 
 CURRENT_FIELDS = [
     "european_aqi",
@@ -43,10 +44,63 @@ _CACHE: dict[str, tuple[float, Any]] = {}
 # through no fault of ours; a panel showing slightly old data with its
 # timestamp is better than an empty panel, as long as it says it is stale.
 _LAST_GOOD: dict[str, dict[str, Any]] = {}
+_GEO_LAST_GOOD: dict[str, dict[str, Any]] = {}
+_LOADED = False
+
+
+def _load_persisted() -> None:
+    """Seed the last-good caches from disk, once per process.
+
+    A host that restarts the process, or spins it down when idle, starts with
+    empty dictionaries and therefore with nothing to fall back on. The previous
+    reading is worth more than a 502 as long as it is labelled with its age.
+    """
+    global _LOADED
+    if _LOADED:
+        return
+    _LOADED = True
+    try:
+        raw = json.loads(Path(config.LIVE_CACHE_FILE).read_text())
+    except (OSError, ValueError):
+        return
+    for key, value in (raw.get("air_quality") or {}).items():
+        if isinstance(value, dict):
+            _LAST_GOOD[key] = value
+    for key, value in (raw.get("geocode") or {}).items():
+        if isinstance(value, dict):
+            _GEO_LAST_GOOD[key] = value
+
+
+def _persist() -> None:
+    payload = {"air_quality": _LAST_GOOD, "geocode": _GEO_LAST_GOOD}
+    path = Path(config.LIVE_CACHE_FILE)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload))
+        tmp.replace(path)
+    except OSError:
+        # A read-only or missing disk must not take the endpoint down.
+        pass
+
+
+def _age_seconds(value: dict[str, Any]) -> int | None:
+    fetched = value.get("fetched_at")
+    if not fetched:
+        return None
+    try:
+        stamp = datetime.fromisoformat(fetched)
+    except ValueError:
+        return None
+    return max(0, int((datetime.now(timezone.utc) - stamp).total_seconds()))
 
 
 class LiveDataError(RuntimeError):
     pass
+
+
+class LiveQuotaError(LiveDataError):
+    """The provider refused us for quota or rate reasons, not because we asked wrong."""
 
 
 def _cache_get(key: str):
@@ -83,7 +137,8 @@ def _get(url: str, params: dict[str, Any]) -> dict[str, Any]:
         except ValueError:
             reason = raw.replace("\n", " ")[:160]
         detail = f" ({reason})" if reason else ""
-        raise LiveDataError(f"{host} returned HTTP {status}{detail}")
+        error = LiveQuotaError if status == 429 else LiveDataError
+        raise error(f"{host} returned HTTP {status}{detail}")
     try:
         return response.json()
     except ValueError as exc:
@@ -91,9 +146,21 @@ def _get(url: str, params: dict[str, Any]) -> dict[str, Any]:
 
 
 def geocode_country(country: str) -> dict[str, Any]:
-    cached = _cache_get(f"geo:{country.lower()}")
+    _load_persisted()
+    key = f"geo:{country.lower()}"
+    cached = _cache_get(key)
     if cached:
         return cached
+    try:
+        return _geocode_uncached(country)
+    except LiveDataError:
+        previous = _GEO_LAST_GOOD.get(key)
+        if previous is None:
+            raise
+        return previous
+
+
+def _geocode_uncached(country: str) -> dict[str, Any]:
     payload = _get(GEOCODE_URL, {"name": country, "count": 10, "language": "en", "format": "json"})
     results = payload.get("results") or []
     if not results:
@@ -117,10 +184,13 @@ def geocode_country(country: str) -> dict[str, Any]:
         "population": chosen.get("population"),
     }
     _cache_set(f"geo:{country.lower()}", location)
+    _GEO_LAST_GOOD[f"geo:{country.lower()}"] = location
+    _persist()
     return location
 
 
 def air_quality(country: str) -> dict[str, Any]:
+    _load_persisted()
     key = f"aq:{country.lower()}"
     cached = _cache_get(key)
     if cached:
@@ -137,10 +207,12 @@ def air_quality(country: str) -> dict[str, Any]:
             "cached": True,
             "stale": True,
             "stale_reason": str(exc),
+            "age_seconds": _age_seconds(stale),
         }
 
     _cache_set(key, result)
     _LAST_GOOD[key] = result
+    _persist()
     return result
 
 

@@ -232,6 +232,10 @@ export interface LiveAirQuality {
   cached: boolean;
   stale?: boolean;
   stale_reason?: string | null;
+  age_seconds?: number | null;
+  /** False when the provider refused and nothing was cached: a state, not an error. */
+  available?: boolean;
+  reason?: string;
 }
 
 export interface AiSummary {

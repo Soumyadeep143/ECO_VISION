@@ -367,7 +367,22 @@ def export_compare():
 @bp.get("/live/air-quality")
 def live_air_quality():
     country = _country(request.args.get("country"))
-    return jsonify(live.air_quality(country))
+    try:
+        return jsonify(live.air_quality(country))
+    except live.LiveDataError as exc:
+        # The provider is a third party with its own daily cap. A visitor must
+        # never see a 502 because somebody else's quota ran out: answer 200 with
+        # an explicit "no live reading" and the provider's own reason, and let
+        # the panel show that instead of an error state.
+        return jsonify(
+            {
+                "country": country,
+                "available": False,
+                "reason": str(exc),
+                "source": live.SOURCE,
+                "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            }
+        )
 
 
 def _export_args():

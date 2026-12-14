@@ -83,6 +83,8 @@ Backend (Render):
 | `ALLOWED_ORIGINS` | no | Comma-separated origins allowed to call `/api/*`. Unset means any origin, which suits this credential-free public API |
 | `GEMINI_API_KEY` | no | Enables `/api/ai-summary`; unset = 503 and a visible "not configured" note |
 | `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash-lite` |
+| `LIVE_CACHE_FILE` | no | Where the last good air-quality reading is written, so a restarted process can still answer. Defaults to `backend/.live-cache.json` |
+| `LIVE_AIR_QUALITY_URL`, `LIVE_GEOCODE_URL` | no | Override the upstream endpoints, for a proxy or a test |
 | `PYTHON_VERSION` | no | `3.11.9` on Render |
 | `MPLCONFIGDIR` | no | `/tmp/mpl` on Render (matplotlib cache) |
 | `LIVE_CACHE_TTL_SECONDS` | no | Live air-quality cache, default 900 |

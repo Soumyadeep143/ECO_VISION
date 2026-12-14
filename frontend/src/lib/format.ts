@@ -62,3 +62,14 @@ export function eaqiBand(value: number | null | undefined): { label: string; ton
   if (value <= 100) return { label: "Very poor", tone: "verypoor" };
   return { label: "Extremely poor", tone: "extremelypoor" };
 }
+
+/** "3 hours ago" for a cache age in seconds, coarse on purpose. */
+export function formatAge(seconds: number): string {
+  if (seconds < 90) return "just now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 90) return `${minutes} minutes ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 36) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
