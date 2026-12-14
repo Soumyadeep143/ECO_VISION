@@ -1,5 +1,18 @@
 # Responsive test report — EcoVision
 
+## Current state — 14 December 2026
+
+The table below was measured on `2e617f4`. Re-run on 14 December against both the
+local build of the current commit and the live deployment `765eb01`: 12/12
+viewports at 0 px horizontal overflow, 0 sections hidden before scroll, 0 console
+errors, 0 broken images, and 12/12 workflows passing on the live URL as well as
+locally. The live run is the stronger evidence, because it exercises the API,
+the CDN and the real cache rather than a local preview.
+
+The new sections added since that table - Compare (04), Detail (05) - were checked
+at 320, 390, 768, 1366 and 1920 in the same pass, including the stacked table
+layout at 390 and the country chips row.
+
 Method: Playwright (Chromium 160), one fresh context per viewport, full-page screenshot, then a scripted scroll pass. For each viewport the harness records horizontal overflow (`scrollWidth - clientWidth`), sections and `.reveal` elements computed at zero opacity **before any scrolling**, console errors, broken images, and whether the map and stat cards rendered. A failure in any of these fails the run.
 
 Command: `node scripts/qa.mjs <url>` (add `QA_ONLY="320x568,390x844"` to narrow, `QA_SKIP_WORKFLOW=1` to skip the workflow suite).

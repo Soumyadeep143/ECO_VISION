@@ -16,6 +16,9 @@ An analyst, student or engineer who needs a country-level environmental or econo
 | --- | --- | --- |
 | Inspect a country | Pick a country and up to three indicators, set a year range, read the snapshot and the recorded series | Implemented |
 | Compare countries | Choose an indicator and a year, read the choropleth and the ranked list, select a country from either | Implemented |
+| Compare on one chart | Pick up to four countries for one indicator and read them on the dataset's own year axis, with gaps preserved and a CSV of exactly that view | Implemented (not yet deployed) |
+| Inspect one country's whole record | Section 05 lists all 13 indicators for the selected country with latest, change, years recorded and the missing years named, plus CSV and chart downloads | Implemented (not yet deployed) |
+| Share or save a view | The URL carries the whole selection and a copy control copies it; named views are stored in this browser only | Implemented (not yet deployed) |
 | Backtest and project | Choose a model, a horizon and an indicator, run the backtest, read held-out metrics and the projection | Implemented |
 | Read computed insights | Arithmetic observations per indicator for the selected range | Implemented |
 | Export | CSV, JSON, PNG or PDF of the current selection, carrying provenance and caveats | Implemented |
@@ -24,7 +27,20 @@ An analyst, student or engineer who needs a country-level environmental or econo
 
 ## Existing capabilities (baseline that must not regress)
 
-4,599 rows across 219 countries and 13 indicators, 1998–2018; five models with held-out scoring; four export formats; live air quality with a 15-minute cache; 18 backend tests; a 12-viewport browser harness.
+4,599 rows across 219 countries and 13 indicators, 1998–2018; five models with held-out scoring; four export formats; live air quality with an hourly cache; 37 backend tests; a 12-viewport browser harness with 12 workflows, an axe scan, an accessibility-tree walkthrough, a keyboard pass and a cross-endpoint consistency check.
+
+## Acceptance criteria, mapped to the master directive's PROJECT 3
+
+| Requirement | Where it is met | Status |
+| --- | --- | --- |
+| Dataset date ranges prominent | Hero eyebrow, snapshot heading, both year selectors | VERIFIED |
+| Historical observations distinguished from forecasts | Hero note, model caption, forecast band label | VERIFIED |
+| Source, methodology, units, missing-data handling inspectable | Method card, `/api/meta` provenance and quality block, per-column World Bank spot check | IMPLEMENTING: the file's origin is unverified and says so |
+| Insufficient data shown as insufficient | Stat card under 3 observations, comparison table flag, API refuses a model under 8 | VERIFIED |
+| Model limitations and backtest methodology explained | "How this backtest works" disclosure in the model panel | VERIFIED |
+| No implication that history is current | Live card labelled present-day and separated from the dataset | VERIFIED |
+| Every displayed metric traced to the dataset or API | Harness asserts hero counters, stat card and ranking against the API; consistency script asserts compare against series | VERIFIED |
+| Never extrapolate a missing year and label it observed | No interpolation anywhere; flagged columns refuse trend lines; the file's zero-missing-cells fact is stated so completeness is not mistaken for coverage | VERIFIED in the pipeline, and now stated about the data |
 
 ## Missing capabilities
 
