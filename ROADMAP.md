@@ -63,6 +63,18 @@ check; the deployment list is not.
 | 6 | Reproducible analytical reports | NOT STARTED | The PDF export is a snapshot of one selection, not a reproducible report with its inputs recorded |
 | 7 | Documented public API for developers | IMPLEMENTING | `API_INVENTORY.md` documents every route, parameters, error shapes and rate limits; no OpenAPI document or versioned client yet |
 
+## Open decision: map boundaries
+
+The basemap is Natural Earth's de-facto admin-0, which draws Aksai Chin under
+China and the Pakistan-administered areas under Pakistan. The map and Method now
+state the source and the representation. Two alternatives were priced, measured
+and written up in `docs/map-boundaries-options.md`: switching to Natural Earth's
+de-jure set costs 8x the bytes and was measured to produce the same claimant
+assignment, so it does not fix the depiction; overlaying the disputed-areas layer
+in a neutral treatment costs about 64 kB gzipped and asserts nothing about who is
+right. Recommended: the neutral overlay, if the owner wants the map to stop
+making a claim. Not implemented pending that decision.
+
 ## Operational lessons
 
 - The deployment list is not a health check; the commit status on the pushed SHA is.
