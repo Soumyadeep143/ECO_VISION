@@ -1,55 +1,7 @@
 {
-  "url": "http://127.0.0.1:4180",
-  "startedAt": "2026-12-14T02:33:26.746Z",
+  "url": "http://127.0.0.1:4173",
+  "startedAt": "2026-12-14T02:36:21.837Z",
   "viewports": [
-    {
-      "name": "390x844",
-      "width": 390,
-      "height": 844,
-      "mobile": true,
-      "scrollWidth": 390,
-      "clientWidth": 390,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "livePanel": "Live",
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "externalFailures": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png",
-      "capturedAt": "2026-12-14T02:30:27.167Z"
-    },
-    {
-      "name": "1366x768",
-      "width": 1366,
-      "height": 768,
-      "mobile": false,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "horizontalOverflow": 0,
-      "overflowing": [],
-      "hasErrorState": false,
-      "livePanel": "Live",
-      "cardCount": 1,
-      "mapRendered": true,
-      "imageCount": 6,
-      "brokenImages": 0,
-      "heroTitle": "Two decades of environmental signal, read country by country",
-      "hiddenSections": [],
-      "revealedHidden": 0,
-      "hiddenBeforeScroll": [],
-      "consoleErrors": [],
-      "externalFailures": [],
-      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
-      "capturedAt": "2026-12-14T02:30:37.220Z"
-    },
     {
       "name": "320x568",
       "width": 320,
@@ -289,6 +241,54 @@
       "externalFailures": [],
       "screenshot": "/tmp/ecovision/docs/qa/ecovision-1920x1080.png",
       "capturedAt": "2026-12-14T02:34:06.887Z"
+    },
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "livePanel": "Live",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-390x844.png",
+      "capturedAt": "2026-12-14T02:36:35.488Z"
+    },
+    {
+      "name": "1366x768",
+      "width": 1366,
+      "height": 768,
+      "mobile": false,
+      "scrollWidth": 1366,
+      "clientWidth": 1366,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "hasErrorState": false,
+      "livePanel": "Live",
+      "cardCount": 1,
+      "mapRendered": true,
+      "imageCount": 6,
+      "brokenImages": 0,
+      "heroTitle": "Two decades of environmental signal, read country by country",
+      "hiddenSections": [],
+      "revealedHidden": 0,
+      "hiddenBeforeScroll": [],
+      "consoleErrors": [],
+      "externalFailures": [],
+      "screenshot": "/tmp/ecovision/docs/qa/ecovision-1366x768.png",
+      "capturedAt": "2026-12-14T02:36:45.871Z"
     }
   ],
   "workflows": [
@@ -1813,9 +1813,114 @@
     {
       "step": "open the section drawer",
       "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "the ranking table matches the rank API",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
+    },
+    {
+      "step": "hero counters match the API at rest",
+      "ok": true
+    },
+    {
+      "step": "search a country and load it",
+      "ok": true
+    },
+    {
+      "step": "stat card value matches the series API",
+      "ok": true
+    },
+    {
+      "step": "toggle a second indicator",
+      "ok": true
+    },
+    {
+      "step": "the ranking table matches the rank API",
+      "ok": true
+    },
+    {
+      "step": "select a country from the ranking",
+      "ok": true
+    },
+    {
+      "step": "select a country from the map",
+      "ok": true
+    },
+    {
+      "step": "compare countries and switch the compared indicator",
+      "ok": true
+    },
+    {
+      "step": "run the backtest and forecast",
+      "ok": true
+    },
+    {
+      "step": "stale air-quality payload is labelled, not hidden",
+      "ok": true
+    },
+    {
+      "step": "open the mobile filter sheet",
+      "ok": true
+    },
+    {
+      "step": "a shared link reopens the same selection",
+      "ok": true
+    },
+    {
+      "step": "open the section drawer",
+      "ok": true
     }
   ],
   "failures": [],
-  "finishedAt": "2026-12-14T02:34:06.952Z",
+  "workflowExternalFailures": [],
+  "finishedAt": "2026-12-14T02:37:03.958Z",
   "ok": true
 }

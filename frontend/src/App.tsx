@@ -442,6 +442,7 @@ export default function App() {
                     <LazyMount fallback={<ChartSkeleton variant="map" />}>
                       <Suspense fallback={<ChartSkeleton variant="map" />}>
                         <WorldMap
+                          compared={compareCountries}
                           snapshot={snapshot}
                           indicator={primaryMeta}
                           year={mapYear}

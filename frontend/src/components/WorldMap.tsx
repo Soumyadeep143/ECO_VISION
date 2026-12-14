@@ -16,12 +16,15 @@ export function WorldMap({
   indicator,
   year,
   selectedCountry,
+  compared,
   onSelect,
 }: {
   snapshot: GlobalSnapshot | null;
   indicator: IndicatorMeta | undefined;
   year: number;
   selectedCountry: string;
+  /** Countries in the comparison panel, outlined so the map and the chart agree. */
+  compared?: string[];
   onSelect: (country: string) => void;
 }) {
   const basemap = useMemo(() => getBasemap(WIDTH, HEIGHT), []);
@@ -99,12 +102,15 @@ export function WorldMap({
             const country = shapeToCountry.get(shape.name);
             const value = country ? (values.get(country) ?? null) : null;
             const selected = country === selectedCountry;
+            const inCompare = Boolean(country && compared?.includes(country));
             const fill = value === null || !scale ? "var(--map-empty)" : CLASS_COLORS[classOf(value)];
             return (
               <path
                 key={shape.name}
                 d={shape.path}
-                className={`map__country${country ? " map__country--interactive" : ""}${selected ? " map__country--selected" : ""}`}
+                className={`map__country${country ? " map__country--interactive" : ""}${
+                  selected ? " map__country--selected" : ""
+                }${inCompare ? " map__country--compared" : ""}`}
                 style={{ fill }}
                 onPointerMove={(event) => {
                   if (!country) return;
@@ -169,7 +175,7 @@ export function WorldMap({
 
       <p className="map__note map__note--foot">
         {snapshot
-          ? `${snapshot.rows.length} countries have a recorded value for ${year} · ${notOnMap} of them are not drawn on this 110m basemap (small states and islands) and are reachable from the country search or the ranking list.`
+          ? `${snapshot.rows.length} countries have a recorded value for ${year} · ${notOnMap} of them are not drawn on this 110m basemap (small states and islands) and are reachable from the country search or the ranking list.${compared && compared.length >= 2 ? ` Dashed outlines mark the comparison: ${compared.join(", ")}.` : ""}`
           : "Loading values for this year…"}
       </p>
     </div>

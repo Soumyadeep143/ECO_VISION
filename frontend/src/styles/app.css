@@ -1834,6 +1834,13 @@ input[type="range"] {
   color: var(--muted);
 }
 
+.map__country--compared {
+  stroke: var(--clay);
+  stroke-width: 1.8;
+  stroke-dasharray: 4 2.5;
+  stroke-linejoin: round;
+}
+
 .detail {
   display: grid;
   gap: 16px;
