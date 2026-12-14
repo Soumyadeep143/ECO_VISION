@@ -28,10 +28,29 @@ Scope: the application as deployed on 13 December 2026 (frontend `2e617f4` local
 
 ## Privacy
 
-No accounts, no cookies, no personal data, no client-side storage beyond the theme preference in `localStorage`. The API logs nothing beyond the host's request logs.
+No accounts, no cookies, no personal data. Client-side storage holds the theme
+preference and, since 14 December 2026, named saved views: a name and a URL query
+string, nothing else, stored under `ecovision-views-v1` and validated on read
+(entries must carry a name, a search string starting with `?`, and a timestamp;
+anything else is dropped rather than repaired). There is no server-side storage
+of any user data. The API logs nothing beyond the host's request logs.
+
+## Rate limiting (in place since 14 December 2026)
+
+Every `/api/*` request is counted per client address in a fixed 60-second window:
+240 reads per minute, 30 writes per minute, `429` with `Retry-After` past that,
+`X-RateLimit-*` on every response, CORS preflights uncounted. The limits are
+published in `/api/meta` and stated on the page.
+
+Not covered: the counters live in the API process. They reset on deploy and are
+not shared between instances, so this is a real limit for one instance rather
+than a global quota. A shared store would be needed for that.
 
 ## Recommended before wider exposure
 
-1. Rate limit the public API, especially the export and analyze routes.
-2. Set `ALLOWED_ORIGINS` to the production origin once any credential-bearing feature is added.
-3. Add a dependency scan to CI.
+1. Set `ALLOWED_ORIGINS` to the production origin once any credential-bearing
+   feature is added; today the API is credential-free and public by design.
+2. Add a dependency scan to CI once the workflow can be installed (it is blocked
+   on a token scope, see `ci/README.md`).
+3. Move the rate-limit counters to a shared store if the service is ever scaled
+   past one instance.

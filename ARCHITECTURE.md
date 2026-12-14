@@ -44,3 +44,26 @@ Errors are JSON with `error`, `field`, `status`. Validation rejects: more than f
 | Upstream air quality down | That panel shows an error and says the rest of the dashboard is unaffected; nothing is estimated in its place |
 | Country not on the 110m basemap | Counted and reported in the map footnote, selectable from search or ranking |
 | Series with almost no data | Stat card refuses a trend line below three observations and says why; the API refuses a model below eight |
+
+## What changed on 14 December 2026
+
+- `GET /api/country/<name>` serves one country's whole record in a single request
+  (every indicator with observations, years available, coverage, the missing
+  years named individually, first/latest/change), so the detail view is one call
+  instead of four batched series requests. `Dataset.country_profile` computes it.
+- `Dataset.quality` is computed once at load and published in `/api/meta`: empty
+  cells, total cells, and per indicator the distinct-value ratio, countries with
+  history, countries constant, a verdict and the reason. The threshold is stated,
+  not judged per case.
+- The trend chart refuses a line for a flagged column: those series render as
+  recorded points with the reason under the chart, because a line through a
+  column where most countries never vary is an artefact of the file.
+- `DataCaveat` renders one line beside the charts from `/api/meta`, so the
+  caveat cannot drift from the data: no missing cells in the source file, origin
+  unverified.
+- Saved views are client-side only: a versioned `localStorage` key holding a name
+  and a URL search string, validated on read because storage on a shared origin
+  is untrusted input. No accounts, no server storage.
+- `scripts/consistency.mjs` asserts `/api/compare` against `/api/series` across
+  1,092 country-year values and asserts the export bytes (PNG magic and length,
+  CSV header, no duplicated charset).
