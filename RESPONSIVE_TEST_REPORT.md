@@ -17,7 +17,7 @@ Method: Playwright (Chromium 160), one fresh context per viewport, full-page scr
 
 Command: `node scripts/qa.mjs <url>` (add `QA_ONLY="320x568,390x844"` to narrow, `QA_SKIP_WORKFLOW=1` to skip the workflow suite).
 
-Build measured: `2e617f4`, built with `VITE_API_BASE_URL=https://ecovision-api-kur0.onrender.com`, served by `vite preview`. The live URL still serves `1699100` because the frontend deployment is blocked (see DEPLOYMENT_REPORT.md), so these numbers are from the committed build, not the live one.
+Build measured: `2e617f4`, built with `VITE_API_BASE_URL=https://ecovision-api-kur0.onrender.com`, served by `vite preview`. At that time the live URL served `1699100` because the frontend deployment was blocked; the live URL now serves `765eb01`, and the current-state section above records the run against it and against the production artifact.
 
 | Viewport | Horizontal overflow | Sections hidden before scroll | Console errors | Broken images | Stat cards | Map | Screenshot |
 | --- | --- | --- | --- | --- | --- | --- | --- |

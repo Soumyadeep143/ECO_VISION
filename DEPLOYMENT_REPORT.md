@@ -1,5 +1,9 @@
 # Deployment report — EcoVision
 
+> The sections from here to "What the live URL does not yet have" record the state
+> on 13 December 2026. They are kept as the history of that night; the status
+> section near the end of this file supersedes every live-version claim in them.
+
 ## Where it runs
 
 | Piece | Host | Identity | Build |

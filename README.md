@@ -115,7 +115,7 @@ npm run dev                        # http://127.0.0.1:5173, proxies /api to Flas
 ## Tests
 
 ```bash
-cd backend && python -m pytest tests -q      # 18 tests
+cd backend && python -m pytest tests -q      # 38 tests
 cd frontend && npm run build                 # tsc --noEmit + vite build
 ```
 
@@ -181,7 +181,7 @@ and limits from the API rather than from memory.
 ```bash
 cd frontend && npm run build
 node scripts/qa.mjs http://127.0.0.1:4173      # 12 viewports + 9 workflows
-cd backend && python3 -m pytest -q             # 18 tests
+cd backend && python3 -m pytest -q             # 38 tests
 ```
 
 The harness fails on horizontal overflow, on a section that reserves space but
