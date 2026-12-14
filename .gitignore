@@ -40,3 +40,6 @@ desktop.ini
 frontend/dist/
 frontend/.vite/
 .pytest_cache/
+
+.vercel
+.env*

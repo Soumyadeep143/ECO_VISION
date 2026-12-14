@@ -1,6 +1,6 @@
 {
-  "url": "https://ecovision-soumyadeep.vercel.app",
-  "startedAt": "2026-12-13T20:42:07.941Z",
+  "url": "http://127.0.0.1:4180",
+  "startedAt": "2026-12-14T02:25:08.555Z",
   "viewports": [
     {
       "viewport": "390x844",
@@ -19,10 +19,10 @@
         }
       ],
       "counts": {
-        "headings": 17,
-        "controls": 51,
+        "headings": 20,
+        "controls": 56,
         "images": 6,
-        "liveRegions": 2
+        "liveRegions": 3
       },
       "headingOutline": [
         "h1 Two decades of environmental signal, read country by country.",
@@ -30,6 +30,7 @@
         "h2 The recorded series",
         "h2 Where CO2 per capita lands",
         "h2 One indicator, several countries",
+        "h2 One country, every indicator",
         "h2 Backtest, then forecast",
         "h2 What the numbers say",
         "h2 What the numbers are measuring",
@@ -40,6 +41,8 @@
         "h3 Energy transition",
         "h2 Provenance and limits",
         "h3 Where the data comes from",
+        "h4 What the file itself looks like",
+        "h4 What was checked, and what could not be",
         "h3 What the models do",
         "h3 Known limits"
       ],
@@ -48,6 +51,7 @@
         "trend",
         "geography",
         "compare",
+        "detail",
         "model",
         "reading",
         "method"
@@ -57,6 +61,7 @@
         "trend",
         "geography",
         "compare",
+        "detail",
         "model",
         "reading",
         "method"
@@ -65,6 +70,10 @@
         {
           "role": "status",
           "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Saved in this browser only (0 of 20). There are no accounts "
         },
         {
           "role": "status",
@@ -93,10 +102,10 @@
         }
       ],
       "counts": {
-        "headings": 17,
-        "controls": 73,
+        "headings": 20,
+        "controls": 69,
         "images": 6,
-        "liveRegions": 2
+        "liveRegions": 3
       },
       "headingOutline": [
         "h1 Two decades of environmental signal, read country by country.",
@@ -104,6 +113,7 @@
         "h2 The recorded series",
         "h2 Where CO2 per capita lands",
         "h2 One indicator, several countries",
+        "h2 One country, every indicator",
         "h2 Backtest, then forecast",
         "h2 What the numbers say",
         "h2 What the numbers are measuring",
@@ -114,6 +124,8 @@
         "h3 Energy transition",
         "h2 Provenance and limits",
         "h3 Where the data comes from",
+        "h4 What the file itself looks like",
+        "h4 What was checked, and what could not be",
         "h3 What the models do",
         "h3 Known limits"
       ],
@@ -122,6 +134,7 @@
         "trend",
         "geography",
         "compare",
+        "detail",
         "model",
         "reading",
         "method"
@@ -131,6 +144,7 @@
         "trend",
         "geography",
         "compare",
+        "detail",
         "model",
         "reading",
         "method"
@@ -139,6 +153,10 @@
         {
           "role": "status",
           "text": ""
+        },
+        {
+          "role": "status",
+          "text": "Saved in this browser only (0 of 20). There are no accounts "
         },
         {
           "role": "status",

@@ -83,3 +83,25 @@ pushed SHA is.
 Pushes are paused deliberately. If a refused attempt restarts the 24-hour window,
 each retry costs another day, so the next push is a single batched commit made
 when the window opens.
+
+## Local production build (`vercel build --prod`), 14 December 2026
+
+Built from the repository root with `vercel pull --yes --environment=production`
+then `vercel build --prod`, which uses the project's real settings
+(`rootDirectory: frontend`, `buildCommand: npm run build`, `outputDirectory:
+dist`, node 26.x) and the production environment. It costs no deployment record.
+
+- Output: `.vercel/output/static`, bundle `assets/index-4LhKzkdw.js`.
+- Served that directory locally and ran the browser suite against it rather than
+  against a dev server: 0 failures at 1366 and 390 including all 12 workflows,
+  and the accessibility tree clean. This is the artifact that would ship, not an
+  approximation of it.
+
+### Function packaging check (cross-project question)
+
+This project has **no serverless function**: `builds.json` names only
+`@vercel/static-build`, there is no `filePathMap` anywhere in the output, and
+`.vercel/output/static` holds 30 files with no env file, no cache and no test
+directory in it. A `.vercelignore` would therefore have nothing to shrink here,
+which is why one is not added. Static-only projects are not exposed to the
+packaging issue that listed 1,636 repository files on a function-based project.
