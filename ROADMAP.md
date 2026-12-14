@@ -11,7 +11,7 @@ documentation is accurate.
 
 | Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3: origin unverified) | VERIFIED for 6 of 11, IMPLEMENTING overall | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | BLOCKED (Vercel account build rate limit; live site is `765eb01`) |
+| EcoVision | VERIFIED for 6 of 7, IMPLEMENTING overall (#3: origin unverified) | VERIFIED for 9 of 11, IMPLEMENTING overall (#9 geographic comparison, #11 source metadata) | NOT STARTED | VERIFIED | TESTING | VERIFIED | VERIFIED | BLOCKED (Vercel account build rate limit; live site is `765eb01`) |
 
 Why Deployment is BLOCKED and not VERIFIED: the live site is real and verified
 byte for byte against its commit, but it is five commits behind HEAD, and the
@@ -41,9 +41,9 @@ check; the deployment list is not.
 | 3 | Multi-year trend exploration | VERIFIED | Trend chart with per-indicator series, gaps drawn as gaps, year range controls |
 | 4 | Custom date range within available data | VERIFIED | Year selectors bounded by `/api/meta` years, encoded in the URL, clamped on load |
 | 5 | Download filtered datasets | VERIFIED | `/api/export/csv`, `/api/export/pdf` and `/api/export/compare`; the comparison panel's CSV carries exactly the countries and indicator on screen |
-| 6 | Export charts and reports | IMPLEMENTING | PDF report and CSV export exist in the API and are wired to the current selection; a chart-image export does not exist yet |
-| 7 | Save analytical views | IMPLEMENTING | The URL encodes the full selection (country, indicators, range, comparison) and restores it, with a copy-link control; named, persisted views do not exist and would need storage |
-| 8 | Country and indicator detail pages | NOT STARTED | Single-page sections only; deep links encode a selection but there is no per-country or per-indicator route |
+| 6 | Export charts and reports | VERIFIED | CSV, JSON, PNG and PDF all serve the current selection and are wired in the UI. The bytes are asserted rather than the status code: the PNG is checked for its magic number and length, the CSV for its header, and the check caught a duplicated charset on its first run. A flagged column exports as recorded points with the reason printed on the chart, so a downloaded PDF cannot contradict the screen |
+| 7 | Save analytical views | VERIFIED | The URL carries and restores the whole selection with a copy-link control, and named views are stored in this browser only under a versioned localStorage key, validated on read, capped at 20, with the per-device limitation stated in the feature. There are no accounts, so this is deliberately not a synced artefact |
+| 8 | Country and indicator detail pages | VERIFIED | Section 05 shows one country's whole record from a single `GET /api/country/<name>`: every indicator with latest, change, years recorded and the missing years named, flagged columns marked, plus CSV and chart downloads. The selection is deep-linkable through the same URL state, and the endpoint's invariant (observations + missing years = years available) is asserted in the tests. A separate route per indicator is not built; the trend and comparison panels cover that view |
 | 9 | Geographic comparison | IMPLEMENTING | World map with year control and the ranking table beside it; comparison is by selection and ranking rather than side-by-side map panes |
 | 10 | Better data-quality information | VERIFIED | Per-indicator quality is computed from the loaded frame and published in `/api/meta`: distinct-value ratio, countries with history, countries reporting one value across every year, a verdict, and the reason. Two columns are flagged and marked in the indicator list with a visible marker and an accessible explanation: `gdp_per_capita` (102 of 219 countries constant) and `pv_est` (76 of 219). The page states that the file has no missing cells, so gaps never appear with this data and the distinction between observed and completed values cannot be made from it |
 | 11 | Source-level metadata | IMPLEMENTING | Two columns are attributed to named World Bank series because they match to four significant figures; two are flagged as not matching. The whole-file origin is unverified and stated as such, with the check date and method in `/api/meta` and on the page. Closing this needs a sourced dataset with a publisher, licence and retrieval date |
@@ -76,3 +76,20 @@ check; the deployment list is not.
   carried a 223px reservation long after its three-row chip block stopped existing.
 - Absolute performance figures from a single-CPU host with software WebGL are
   indicative only. Same-host before/after pairs survive; single absolutes do not.
+
+## Verified against the production artifact, 14 December 2026
+
+`vercel build --prod` from the repository root (the artifact that would ship,
+bundle `assets/index-Ca2RpZVs.js`), served locally and exercised rather than a
+dev server:
+
+- 12/12 viewports: 0 px horizontal overflow, 0 sections hidden before scroll, 0
+  console errors, 0 broken images.
+- 12/12 workflows, including the comparison panel, the shared link, the ranking
+  against `/api/rank`, and the stale air-quality panel labelling itself.
+- axe full WCAG A/AA: 0 serious or critical violations at 390 and 1366.
+- Accessibility tree: no failures at 390 and 1366.
+- Artifact credential scan: 35 files, 0 filePathMap, 0 env-shaped, 0
+  credential-shaped, PASS, with the scan's own self-test at 10 of 10 patterns.
+
+Not deployed. The live site is still `765eb01`.
