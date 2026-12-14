@@ -72,7 +72,14 @@ rebuilding the same commit in a clean worktree on 14 December gave
 identical source. Dependency resolution differs between builds, so two builds of
 one commit are not byte-comparable, and a hash mismatch is not evidence that a
 deploy failed. Content markers are: the live map chunk carries the copy that
-only `765eb01`-era code has, and does not carry strings added later. Live API: `ecovision-api` at
+only `765eb01`-era code has, and does not carry strings added later.
+
+The check that needs no build at all, served against served, also agrees. Fetching
+`/assets/index-CO8d6w3E.js` from the production alias and from the immutable
+deployment URL of `dpl_j9wnKTP9ANKF`
+(`ecovision-f2qe8vtal-soumyadeep143s-projects.vercel.app`) returns the same 608,284
+bytes, sha256 `47f7415b…`, `cmp` clean. So the alias serves exactly that
+deployment, whose commit is `765eb01`. Live API: `ecovision-api` at
 commit `89e30b1`, version 2.2.0, publishing its rate limits.
 
 Everything after `765eb01` is committed and verified locally but not deployed.
