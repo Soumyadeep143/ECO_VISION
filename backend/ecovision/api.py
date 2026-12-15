@@ -7,7 +7,7 @@ from typing import Any
 import requests
 from flask import Blueprint, Response, jsonify, request
 
-from . import config
+from . import config, llm
 from . import exports, insights, live, models
 from .data import INDICATORS, PROVENANCE, get_dataset
 
@@ -79,7 +79,7 @@ def health():
                 "countries": len(dataset.countries),
                 "years": {"min": dataset.years[0], "max": dataset.years[-1]},
             },
-            "ai_configured": bool(config.GEMINI_API_KEY),
+            "ai_configured": bool(llm.health()["configured"]),
         }
     )
 
@@ -96,13 +96,10 @@ def meta():
         "max_horizon": models.MAX_HORIZON,
         "note": "A series with fewer observations than this is refused rather than fitted.",
     }
-    payload["ai"] = {
-        "configured": bool(config.GEMINI_API_KEY),
-        "model": config.GEMINI_MODEL if config.GEMINI_API_KEY else None,
-        "note": None
-        if config.GEMINI_API_KEY
-        else "No GEMINI_API_KEY is set on this deployment, so AI-written narrative is unavailable. Computed insights still work.",
-    }
+    # The router reports who would answer, the model, and the full chain with
+    # each provider's health, so the panel can show what actually answered
+    # instead of naming the provider the code happens to prefer.
+    payload["ai"] = llm.health()
     payload["live"] = {
         "provider": live.SOURCE["provider"],
         "dataset": live.SOURCE["dataset"],
@@ -269,9 +266,10 @@ def _ai_prompt(country: str, indicators: list[str], payload: dict[str, Any], des
 
 @bp.post("/ai-summary")
 def ai_summary():
-    if not config.GEMINI_API_KEY:
+    state = llm.health()
+    if not state["configured"]:
         return _error(
-            "AI narrative is not configured on this deployment (GEMINI_API_KEY is not set).",
+            "AI narrative is not configured on this deployment (neither GEMINI_API_KEY nor GROQ_API_KEY is set).",
             503,
             "GEMINI_API_KEY",
             configured=False,
@@ -279,42 +277,29 @@ def ai_summary():
     body = request.get_json(silent=True) or {}
     country = _country(body.get("country"))
     indicators = _indicator_list(body.get("indicators") or [])
-    start = _as_int(body.get("start"), "start", minimum=1900, maximum=2100)
-    end = _as_int(body.get("end"), "end", minimum=1900, maximum=2100)
-    payload = get_dataset().series(country, indicators, start, end)
+    start_year = _as_int(body.get("start"), "start", minimum=1900, maximum=2100)
+    end_year = _as_int(body.get("end"), "end", minimum=1900, maximum=2100)
+    payload = get_dataset().series(country, indicators, start_year, end_year)
     labels = {i["key"]: i["label"] for i in get_dataset().meta()["indicators"]}
     described = [insights.describe(payload["years"], payload["series"][k], labels.get(k, k)) for k in indicators]
     prompt = _ai_prompt(country, indicators, payload, described)
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{config.GEMINI_MODEL}:generateContent"
     try:
-        response = requests.post(
-            url,
-            params={"key": config.GEMINI_API_KEY},
-            json={
-                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 800},
-            },
-            timeout=30,
-        )
-        response.raise_for_status()
-        data = response.json()
-    except requests.RequestException as exc:
-        return _error(f"Gemini request failed ({exc.__class__.__name__}).", 502, "GEMINI_API_KEY", configured=True)
-    except ValueError:
-        return _error("Gemini returned a response that was not JSON.", 502, "GEMINI_API_KEY", configured=True)
-
-    candidates = data.get("candidates") or []
-    parts = (candidates[0].get("content", {}).get("parts") if candidates else None) or []
-    text = "".join(part.get("text", "") for part in parts).strip()
-    if not text:
-        return _error("Gemini returned no text for this request.", 502, "GEMINI_API_KEY", configured=True)
+        result = llm.complete(prompt)
+    except llm.RequestFault as exc:
+        return _error(f"The narrative request was rejected: {exc}", 400, None, configured=True)
+    except llm.AllProvidersFailed as exc:
+        detail = "; ".join(f"{a['provider']} {a['error']}" for a in exc.attempts) or "no provider configured"
+        return _error("Every configured AI provider failed: " + detail, 502, None,
+                      configured=True, attempts=exc.attempts)
 
     return jsonify(
         {
             "configured": True,
-            "model": config.GEMINI_MODEL,
-            "text": text,
+            "provider": result["provider"],
+            "model": result["model"],
+            "attempts": result["attempts"],
+            "text": result["text"],
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "provenance": PROVENANCE,
             "disclosure": "Generated by a language model from the numbers in this request only.",

@@ -28,7 +28,7 @@ while that happens.
   Held-out R², MAE, RMSE and MAPE are reported, with the interval method and
   model caveats shown next to the numbers.
 - **Reading** — arithmetic trend facts computed on the server, plus an optional
-  LLM narrative when `GEMINI_API_KEY` is configured.
+  LLM narrative through a two-provider router (Gemini, then Groq) when either key is configured.
 - **Live** — current air quality for the selected country's centroid from
   Open-Meteo, with grid point, observation time and source. This is the only
   present-day data in the app.
@@ -65,7 +65,7 @@ dashed series with a stated interval method.
 | GET | `/api/rank?indicator=&year=&continent=&limit=&order=` | Ranked countries |
 | POST | `/api/analyze` | `{country, indicators[], algorithm, horizon, holdout?}` → holdout metrics + forecast |
 | POST | `/api/insights` | Deterministic trend facts |
-| POST | `/api/ai-summary` | LLM narrative; `503` when `GEMINI_API_KEY` is unset |
+| POST | `/api/ai-summary` | LLM narrative through the provider router; `503` when neither key is set, `502` naming every provider error when all fail |
 | GET | `/api/live/air-quality?country=` | Open-Meteo current air quality |
 | GET | `/api/export/csv\|json\|png\|pdf` | Downloads for the current selection |
 
@@ -81,8 +81,12 @@ Backend (Render):
 | Variable | Required | Purpose |
 | :-- | :-- | :-- |
 | `ALLOWED_ORIGINS` | no | Comma-separated origins allowed to call `/api/*`. Unset means any origin, which suits this credential-free public API |
-| `GEMINI_API_KEY` | no | Enables `/api/ai-summary`; unset = 503 and a visible "not configured" note |
+| `GEMINI_API_KEY` | no | First provider in the router; unset with no Groq key = 503 and a visible "not configured" note |
 | `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash-lite` |
+| `GROQ_API_KEY` | no | Second provider, used when Gemini is unset or fails |
+| `GROQ_MODEL` | no | Defaults to `openai/gpt-oss-120b` |
+| `GROQ_BASE_URL` | no | Defaults to `https://api.groq.com/openai/v1`; any OpenAI-compatible endpoint works |
+| `AI_TIMEOUT_SECONDS` | no | Per-provider budget, defaults to 25 |
 | `LIVE_CACHE_FILE` | no | Where the last good air-quality reading is written, so a restarted process can still answer. Defaults to `backend/.live-cache.json` |
 | `LIVE_AIR_QUALITY_URL`, `LIVE_GEOCODE_URL` | no | Override the upstream endpoints, for a proxy or a test |
 | `PYTHON_VERSION` | no | `3.11.9` on Render |

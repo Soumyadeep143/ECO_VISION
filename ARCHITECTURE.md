@@ -35,6 +35,25 @@ Errors are JSON with `error`, `field`, `status`. Validation rejects: more than f
 - Design tokens in `styles/tokens.css` (light and dark), layout in `styles/app.css`, mobile-first with breakpoints at 480, 560, 640, 900, 1080, 1200, 1600.
 - Fonts are self-hosted woff2, preloaded; the display serif uses `font-display: optional` so a late font cannot reflow a headline.
 
+## Provider router
+
+`backend/ecovision/llm.py` is the only place that talks to a model provider. It
+holds an ordered chain, Gemini then Groq, built from whichever keys are
+configured. Per request:
+
+- A healthy provider answers and the response records which one, with the model.
+- A provider-owned failure (401, 403, 429, 5xx, timeout, transport error, an
+  unparseable body) moves to the next provider and is recorded with its error.
+- A failure we caused (any other 4xx) stops the chain, because resending a
+  malformed request elsewhere would hide our own bug.
+- A failed provider sits at the back of the chain for a 120-second cooldown, so
+  the next request does not wait on it. A quota window resets; the cooldown is
+  not a permanent disqualification.
+- If every provider fails, `/api/ai-summary` answers 502 with each provider's
+  error attached. Nothing returns a canned narrative.
+- `/api/meta` reports `ai.provider`, `ai.model` and `ai.chain` with each
+  provider's health and last error, so the panel shows what actually answered.
+
 ## Failure modes
 
 | Failure | Behaviour |

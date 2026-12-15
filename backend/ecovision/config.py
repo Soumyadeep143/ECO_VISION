@@ -23,6 +23,16 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # `gemini-3.5-flash-lite`), so the default names the current model directly.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
+# The second provider in the router. Groq serves an OpenAI-compatible chat
+# completions API, so the same code path covers any compatible endpoint when the
+# base URL is overridden.
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip()
+# One budget for one provider call. The router treats a timeout as the provider's
+# fault and moves on, so a narrative request can take at most two of these.
+AI_TIMEOUT_SECONDS = float(os.getenv("AI_TIMEOUT_SECONDS", "25"))
+
 # The upstream air-quality model refreshes hourly, so caching for an hour costs
 # nothing in accuracy and quarters the calls made against a free daily quota.
 LIVE_CACHE_TTL_SECONDS = int(os.getenv("LIVE_CACHE_TTL_SECONDS", "3600"))
