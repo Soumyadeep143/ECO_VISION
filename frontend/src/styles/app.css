@@ -761,6 +761,11 @@ select {
 
 .hero__caption a {
   color: #9fe0c0;
+  /* WCAG 2.2 AA 2.5.8: a credit link is a real target, not a word in a
+     sentence, so it keeps a 24px hit area on touch screens. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 .hero__stats {
@@ -1257,6 +1262,10 @@ input[type="range"] {
 .grid {
   display: grid;
   gap: clamp(12px, 1.8vw, 18px);
+  /* One column capped at the container. An auto track sizes to the widest
+     item's max-content, which let the map card's intrinsic width push the
+     whole column past a phone viewport. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .grid--stats {
@@ -1266,6 +1275,9 @@ input[type="range"] {
 .card {
   position: relative;
   display: grid;
+  /* Same reason as .grid: an auto track takes the widest child's max-content,
+     and the map's placeholder is wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
   padding: clamp(14px, 2vw, 22px);
@@ -1917,6 +1929,12 @@ input[type="range"] {
   line-height: 1.5;
 }
 
+.data-caveat a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .data-caveat__tag {
   display: inline-block;
   margin-right: 8px;
@@ -2547,9 +2565,13 @@ input[type="range"] {
 }
 
 .skeleton--map {
+  width: 100%;
   height: auto;
   aspect-ratio: 2 / 1;
-  min-height: 220px;
+  /* No min-height here: with aspect-ratio a 220px minimum height resolves to a
+     440px width, which pushed the map card past a phone viewport while the map
+     was still loading. The placeholder now matches the map's own 2:1 box. */
+  min-height: 0;
 }
 
 /* Placeholder for the console bar while the dataset index loads, so the page
@@ -2677,6 +2699,14 @@ input[type="range"] {
 .fieldnote__credit {
   font-size: 11px;
   color: var(--muted-2);
+}
+
+/* Every photo credit is a link to its source and licence, so each one carries
+   a 24px hit area rather than the 14px a bare 11px line box gives it. */
+.fieldnote__credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 .fieldnotes__grid {
