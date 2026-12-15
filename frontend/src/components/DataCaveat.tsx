@@ -3,8 +3,9 @@ import type { Meta } from "../types";
 /**
  * One line, next to the numbers rather than three clicks away in Method.
  *
- * The file's origin is unverified and it contains no missing cells, so a reader
- * must not read a complete series as a complete record of the world.
+ * The dataset is synthetic, generated for this project from a Kaggle reference
+ * shape, so a complete series here is a complete generated series and nothing
+ * more. That sentence belongs next to the numbers, not three clicks away.
  */
 export function DataCaveat({ meta }: { meta: Meta }) {
   const quality = meta.dataset.quality;
@@ -23,7 +24,8 @@ export function DataCaveat({ meta }: { meta: Meta }) {
           drawn as gaps.{" "}
         </>
       )}
-      The file names no publisher and its origin is unverified.{" "}
+      The dataset is synthetic: randomly generated for this project, modelled on a Kaggle
+      reference dataset. It is not published observational data.{" "}
       <a href="#method">What was checked</a>
     </p>
   );

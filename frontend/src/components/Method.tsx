@@ -56,24 +56,16 @@ export function Method({ meta }: { meta: Meta }) {
         {meta.dataset.provenance ? (
           <>
             <h4 className="method__title" style={{ fontSize: 14, marginTop: 14 }}>
-              What was checked, and what could not be
+              Where this data comes from
             </h4>
             <p className="method__text">
-              Spot checked against the {meta.dataset.provenance.verification.against} on{" "}
-              {meta.dataset.provenance.verification.checked_on}: {meta.dataset.provenance.verification.method}.
+              <strong>Synthetic.</strong> {meta.dataset.provenance.origin.detail} The shape and the ranges follow{" "}
+              {meta.dataset.provenance.origin.reference}.
             </p>
-            <ul className="method__list">
-              {meta.dataset.provenance.verification.matches.map((entry) => (
-                <li key={entry.column}>
-                  <strong>{entry.column}</strong> matches {entry.series}: {entry.finding}.
-                </li>
-              ))}
-              {meta.dataset.provenance.verification.unmatched.map((entry) => (
-                <li key={entry.column}>
-                  <strong>{entry.column}</strong> does not match {entry.series}. {entry.finding}
-                </li>
-              ))}
-            </ul>
+            <p className="method__text">
+              Stated by {meta.dataset.provenance.origin.stated_by} on {meta.dataset.provenance.origin.stated_on},
+              not inferred from the file. {meta.dataset.provenance.origin.supersedes}
+            </p>
             <p className="method__text">{meta.dataset.provenance.verification.conclusion}</p>
           </>
         ) : null}

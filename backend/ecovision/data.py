@@ -36,49 +36,36 @@ PROVENANCE = {
     "name": "ECO_VISION bundled dataset",
     "file": "backend/datasets/gdpdataset_cleaned.csv",
     "coverage": "1998-2018, 219 countries",
+    "kind": "synthetic",
     "note": (
-        "Ships with the repository. The file itself carries no source, publisher or licence metadata, "
-        "so the dashboard presents its values as-is and does not attribute the file to any agency. "
-        "Units follow the raw column names only."
+        "Synthetic data: randomly generated for this project and modelled on a Kaggle reference "
+        "dataset. It is not published observational data, and a value here is not a measurement of "
+        "any country's real indicators."
     ),
-    # Rather than guess a publisher from plausibility, the columns were spot
-    # checked against the World Bank Indicators API on 2026-12-14: 3 countries
-    # (India, Brazil, Kenya) x 3 years (1998, 2008, 2018) per series.
+    "origin": {
+        "kind": "synthetic",
+        "stated_by": "the project owner",
+        "stated_on": "2026-12-15",
+        "reference": "a Kaggle reference dataset, used as the model for the generated shape and ranges",
+        "detail": (
+            "The rows are randomly generated for this project. They are plausible-looking, not measured: "
+            "no agency collected them and no country reported them."
+        ),
+        "supersedes": (
+            "An earlier spot check against the World Bank Indicators API is retired. The file is synthetic, "
+            "so a column happening to agree with a published series is a coincidence of the generator, "
+            "not evidence of provenance."
+        ),
+    },
     "verification": {
-        "checked_on": "2026-12-14",
-        "against": "World Bank Indicators API (api.worldbank.org v2)",
-        "method": "spot check, 3 countries x 3 years per series, values compared to 4 significant figures",
-        "matches": [
-            {
-                "column": "life_expectancy",
-                "series": "SP.DYN.LE00.IN",
-                "finding": "identical within rounding across the sample (ratios 0.99-1.05)",
-            },
-            {
-                "column": "trade_percent_gdp",
-                "series": "NE.TRD.GNFS.ZS",
-                "finding": "identical to four significant figures across the sample",
-            },
-        ],
-        "unmatched": [
-            {
-                "column": "gdp_per_capita",
-                "series": "NY.GDP.PCAP.CD",
-                "finding": (
-                    "does not match, and the column itself is implausible for some countries: Brazil reads 1200 "
-                    "for 1998, 2008 and 2018 alike. Treat it as unverified, not as World Bank GDP per capita."
-                ),
-            },
-            {
-                "column": "services",
-                "series": "NV.SRV.TOTL.ZS",
-                "finding": "ratios range from 0.57 to 1.13 across the sample, so it is a different measure",
-            },
-        ],
+        "checked_on": "2026-12-15",
+        "against": "no external source: the dataset is synthetic",
+        "method": "stated origin recorded from the project owner, not inferred from the file",
+        "matches": [],
+        "unmatched": [],
         "conclusion": (
-            "The file is partly consistent with World Bank series and partly not, and it names no publisher, so its "
-            "origin is unverified. Two columns match a known series and are reported as such; two do not and are "
-            "flagged in the interface rather than attributed."
+            "Nothing in this file is an observation. Read every number as a generated value, and read the "
+            "trends as a demonstration of the analytics, not as a finding about the world."
         ),
     },
 }

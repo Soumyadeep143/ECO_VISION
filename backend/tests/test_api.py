@@ -452,14 +452,27 @@ def test_country_profile_rejects_unknown_country(client):
     assert "Atlantis" in response.get_json()["error"]
 
 
-def test_provenance_states_what_was_verified_and_what_was_not(client):
+def test_provenance_states_the_dataset_is_synthetic(client):
+    """The owner stated the origin on 15 December 2026: randomly generated, Kaggle-modelled.
+
+    An earlier version of this test pinned a World Bank spot check, because the
+    file's origin was unknown then. That check is retired: it described values in
+    a synthetic file as matching published series, which is a coincidence of the
+    generator and not provenance.
+    """
     provenance = client.get("/api/meta").get_json()["dataset"]["provenance"]
+    assert provenance["kind"] == "synthetic"
+    assert "Synthetic data" in provenance["note"] and "Kaggle" in provenance["note"]
+    assert "not published observational data" in provenance["note"]
+    origin = provenance["origin"]
+    assert origin["kind"] == "synthetic"
+    assert origin["stated_by"] and origin["stated_on"] == "2026-12-15"
+    assert "randomly generated" in origin["detail"]
+    assert "Kaggle" in origin["reference"]
     verification = provenance["verification"]
-    assert verification["checked_on"]
-    assert {entry["column"] for entry in verification["matches"]} == {"life_expectancy", "trade_percent_gdp"}
-    unmatched = {entry["column"] for entry in verification["unmatched"]}
-    assert "gdp_per_capita" in unmatched
-    assert "unverified" in verification["conclusion"]
+    assert verification["matches"] == [] and verification["unmatched"] == []
+    assert "synthetic" in verification["against"]
+    assert "Nothing in this file is an observation" in verification["conclusion"]
 
 
 def test_dataset_quality_block_is_published(client):
