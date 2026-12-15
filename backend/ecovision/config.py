@@ -22,6 +22,9 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # another. `gemini-2.5-flash` is in that state (Google's model page routes it to
 # `gemini-3.5-flash-lite`), so the default names the current model directly.
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+# Overridable so a proxy, a test, or a fault-injection run can point the Gemini
+# path somewhere else without editing the module.
+GEMINI_BASE_URL = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta").strip()
 
 # The second provider in the router. Groq serves an OpenAI-compatible chat
 # completions API, so the same code path covers any compatible endpoint when the

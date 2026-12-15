@@ -32,7 +32,7 @@ import requests
 
 from . import config
 
-GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_ENDPOINT = "{base}/models/{model}:generateContent"
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 COOLDOWN_SECONDS = 120
 
@@ -107,7 +107,7 @@ def _mark(name: str, error: str | None, healthy: bool) -> None:
 
 def _post(provider: Provider, prompt: str, timeout: float) -> str:
     if provider.name == "gemini":
-        url = GEMINI_ENDPOINT.format(model=provider.model)
+        url = GEMINI_ENDPOINT.format(base=config.GEMINI_BASE_URL.rstrip("/"), model=provider.model)
         response = requests.post(
             url,
             params={"key": provider.key},
