@@ -6,6 +6,8 @@ import type { Meta } from "../types";
  * API's own metadata rather than from memory.
  */
 export function Method({ meta }: { meta: Meta }) {
+  const provenance = meta.dataset.provenance;
+  const origin = provenance?.origin;
   return (
     <div className="method">
       <article className="method__card">
@@ -53,20 +55,18 @@ export function Method({ meta }: { meta: Meta }) {
           </>
         ) : null}
 
-        {meta.dataset.provenance ? (
+        {provenance && origin ? (
           <>
             <h4 className="method__title" style={{ fontSize: 14, marginTop: 14 }}>
               Where this data comes from
             </h4>
             <p className="method__text">
-              <strong>Synthetic.</strong> {meta.dataset.provenance.origin.detail} The shape and the ranges follow{" "}
-              {meta.dataset.provenance.origin.reference}.
+              <strong>Synthetic.</strong> {origin.detail} The shape and the ranges follow {origin.reference}.
             </p>
             <p className="method__text">
-              Stated by {meta.dataset.provenance.origin.stated_by} on {meta.dataset.provenance.origin.stated_on},
-              not inferred from the file. {meta.dataset.provenance.origin.supersedes}
+              Stated by {origin.stated_by} on {origin.stated_on}, not inferred from the file. {origin.supersedes}
             </p>
-            <p className="method__text">{meta.dataset.provenance.verification.conclusion}</p>
+            <p className="method__text">{provenance.verification.conclusion}</p>
           </>
         ) : null}
       </article>

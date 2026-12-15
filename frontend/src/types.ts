@@ -54,6 +54,18 @@ export interface DatasetInfo {
     file: string;
     coverage: string;
     note: string;
+    // Stated origin. The owner confirmed on 15 December 2026 that the dataset
+    // is synthetic, so the dashboard states that instead of calling the file's
+    // origin unverified.
+    kind?: string;
+    origin?: {
+      kind: string;
+      stated_by: string;
+      stated_on: string;
+      reference: string;
+      detail: string;
+      supersedes: string;
+    };
     verification: DatasetVerification;
   };
 }
