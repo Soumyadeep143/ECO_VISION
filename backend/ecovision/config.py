@@ -30,7 +30,10 @@ GEMINI_BASE_URL = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googl
 # completions API, so the same code path covers any compatible endpoint when the
 # base URL is overridden.
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+# The account's own model list is the reference: llama-3.3-70b-versatile is not
+# served to this key, openai/gpt-oss-120b is. A wrong id here turns the fallback
+# provider into a 404, so the summary fails at the second hop instead of the first.
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip()
 # One budget for one provider call. The router treats a timeout as the provider's
 # fault and moves on, so a narrative request can take at most two of these.
