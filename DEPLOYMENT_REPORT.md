@@ -206,3 +206,15 @@ A Vercel refusal (`Deployment rate limited — retry in 24 hours`) writes a `fai
 pushed commit and creates no deployment record. A red status on a commit therefore does not mean
 the build broke; it can mean the build never started. Check the status description, not just the
 colour, before concluding anything about a commit.
+
+## Provider router, 15 December 2026
+
+The AI narrative runs through `backend/ecovision/llm.py`, an ordered chain of
+Gemini then Groq built from whichever keys are set. This service carries both
+keys, so `/api/meta` reports `ai.provider` gemini, `ai.model`
+gemini-3.5-flash-lite and `ai.chain` [gemini, groq].
+
+A fallback drill on this deployment points `GEMINI_BASE_URL` at an unreachable
+host, which is a provider-owned failure the router must survive: the narrative
+then has to come from Groq with the switch recorded in `ai.chain`, and the
+variable is put back to Google's endpoint afterwards.
