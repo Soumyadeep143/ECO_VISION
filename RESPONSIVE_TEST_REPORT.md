@@ -56,3 +56,36 @@ the page then look broken in the image: the off-screen skip link appears over th
 section heading, and the sticky filter console appears over the section's first
 row. It cost a false defect report once. Use a viewport screenshot for evidence
 about what a reader sees, and reserve element captures for layout inside the box.
+
+## Re-measured on the live deployment, 16 December 2026
+
+The table above was measured on `2e617f4` and the deployment it names. Since then the site has
+shipped the build fix and the provenance copy, and the production deployment is now `2c45230`,
+which is the tip of `main`. The section above was therefore stale for the current build, so the
+live URL was measured again.
+
+Method this time: a real browser against `https://ecovision-soumyadeep.vercel.app`, one fresh
+navigation per viewport, then `document.documentElement.scrollWidth` compared with `innerWidth`.
+That is the horizontal-overflow half of the harness above, run against the deployment rather
+than a local preview. The Playwright harness (`scripts/qa.mjs`) was not re-run, so the
+sections-hidden, console-error, broken-image and workflow columns above still describe
+`2e617f4`, not this build.
+
+| Viewport | scrollWidth | innerWidth | Horizontal overflow |
+| --- | --- | --- | --- |
+| 320x568 | 305 | 320 | none |
+| 360x800 | 345 | 360 | none |
+| 375x812 | 360 | 375 | none |
+| 390x844 | 375 | 390 | none |
+| 414x896 | 399 | 414 | none |
+| 768x1024 | 753 | 768 | none |
+| 1024x768 | 1009 | 1024 | none |
+| 1440x900 | 1425 | 1440 | none |
+| 1920x1080 | 1920 | 1920 | none |
+
+Two inner pages were checked at the tightest width, because that is where a chart or a
+three-column block usually breaks: the Method page at 320x720 holds at 317 of 320 pixels with
+its cards stacking and its image cards intact, and the Detail page at 320 is clean as well.
+
+What this does not claim: the remaining columns of the table above are unchanged and were not
+re-measured on `2c45230`. A full Playwright pass on the current build would close that.
